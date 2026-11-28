@@ -1,15 +1,19 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup check-script pdf upload sync
+.PHONY: help setup check-script pdf upload sync dev
 
 # Keep the lesson argument out of shell code.
 export SCRIPT
 
 help:
+	@echo "make dev                Start the local camera API with automatic reload"
 	@echo "make setup              Install dependencies and enable the date hook"
 	@echo 'make pdf SCRIPT=RS1     Generate this lesson PDF locally'
 	@echo 'make upload SCRIPT=RS1  Upload this lesson Markdown and existing PDF to Drive'
 	@echo 'make sync SCRIPT=RS1    Generate PDF, then upload both files on success'
 	@echo 'Choose SCRIPT=RS1 through RS8. These commands do not commit or push.'
+
+dev:
+	$(MAKE) -C zadace-26-27/02/kamere dev
 
 check-script:
 	@test -n "$$SCRIPT" || { echo 'Choose a lesson, e.g. make sync SCRIPT=RS1'; exit 1; }
