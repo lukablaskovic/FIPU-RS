@@ -1,4 +1,4 @@
-# Vježba 2 – poslužitelj simuliranih prometnih kamera
+# Vježba 3 – poslužitelj simuliranih prometnih kamera
 
 ## Lokalno pokretanje na laptopu
 

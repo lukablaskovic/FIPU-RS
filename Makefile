@@ -13,7 +13,7 @@ help:
 	@echo 'Choose SCRIPT=RS1 through RS8. These commands do not commit or push.'
 
 dev:
-	$(MAKE) -C zadace-26-27/02/kamere dev
+	$(MAKE) -C zadace-26-27/03/kamere dev
 
 check-script:
 	@test -n "$$SCRIPT" || { echo 'Choose a lesson, e.g. make sync SCRIPT=RS1'; exit 1; }
