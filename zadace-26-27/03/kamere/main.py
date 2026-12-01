@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -20,6 +21,7 @@ async def lifespan(app):
 app = FastAPI(
     title="RS – poslužitelj za simuliranje prometnih kamera (Vježba 3)",
     description="26.11.2026.",
+    root_path=os.environ.get("RS3_ROOT_PATH", ""),
     lifespan=lifespan,
     redoc_url=None,
 )

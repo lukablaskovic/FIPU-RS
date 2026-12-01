@@ -1,0 +1,19 @@
+services:
+  api:
+    build: .
+    environment:
+      RS3_ROOT_PATH: /rs3
+    restart: unless-stopped
+    user: "${RS3_UID:-10001}:${RS3_GID:-10001}"
+    volumes:
+      - "${RS3_DATA_DIR:-rs3-data}:/data"
+    ports:
+      - "${RS3_BIND:-127.0.0.1}:${RS3_PORT:-18003}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  rs3-data:

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kako radi event loop?</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1d2730;
+      --secondary-text: #495760;
+      --line: #d3dadb;
+      --primary: #00365e;
+      --paper: #fafaf7;
+      --a: var(--primary);
+      --b: #a64b24;
+      --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 Inter, system-ui, sans-serif }
+    main { max-width: 1120px; margin: auto; padding: clamp(20px, 5vw, 64px) clamp(14px, 4vw, 46px) }
+    h1, h2, p, figure, pre { margin: 0 }
+    h1 { color: var(--primary); margin: 0; font-size: clamp(2.2rem, 5vw, 3.6rem); letter-spacing: -.06em; line-height: 1.1 }
+    button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+    button:focus-visible { outline: 3px solid #d78026; outline-offset: 3px }
+    .examples { display: inline-flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; margin: 22px 0 16px; border: 1px solid var(--line); border-radius: 10px; background: #edf0ed }
+    .examples button { font-size: .94rem; font-weight: 600; border: 1px solid transparent; background: transparent; padding: .42rem .82rem; border-radius: 6px }
+    .examples button[aria-pressed="true"] { border-color: var(--primary); background: white; color: var(--primary); box-shadow: 0 1px 3px #1e273012 }
+    .lesson { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); border: 1px solid var(--line); background: white; border-radius: 14px; overflow: hidden }
+    .visual, .source { min-width: 0; padding: clamp(15px, 2.4vw, 28px) }
+    .source { background: #f5f6f3; border-left: 1px solid var(--line) }
+    h2 { font-size: 1.04rem; letter-spacing: -.025em }
+    .heading, .navigation { display: flex; align-items: center; gap: .6rem }
+    .heading { justify-content: space-between }
+    #clock { font: 600 .85rem var(--mono); font-variant-numeric: tabular-nums }
+    .figure-note { color: var(--secondary-text); font-size: .87rem; margin-top: 3px }
+    .figure-note code, #note code {
+      color: var(--primary); background: #e4eff6; border-radius: 4px;
+      padding: .08em .35em; font: .94em var(--mono); white-space: nowrap;
+    }
+    .chart { --label: 7.4rem; display: grid; grid-template-columns: var(--label) minmax(0, 1fr); margin: 22px 8px 0 0 }
+    .names, .tracks { display: grid; grid-template-rows: repeat(2, 55px) }
+    .name { align-self: center }
+    .name strong, .state { display: block }
+    .name strong { font: 700 .9rem var(--mono) }
+    .state { margin-top: .13rem; font-size: .78rem; color: var(--secondary-text) }
+    .state.running { color: #176637 }
+    .state.pending { color: #a42525 }
+    .tracks { position: relative; border-right: 1px solid #dae0e3; background: repeating-linear-gradient(to right, #dae0e3 0 1px, transparent 1px calc(100% / 3)) }
+    .lane { position: relative; display: flex; align-items: center }
+    .bar { position: absolute; left: var(--start); width: var(--length); height: 27px; background: var(--tint); color: var(--color); border: 1px solid var(--color); border-radius: 4px; overflow: hidden; display: grid; place-items: center }
+    .bar-a { --color: var(--a); --tint: #e4eff6; --start: 0%; --length: calc(200% / 3) }
+    .bar-b { --color: var(--b); --tint: #ffeadf; --length: calc(100% / 3) }
+    .bar.upcoming { border-style: dashed; background: white }
+    .elapsed { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--color); opacity: .20 }
+    .bar b { position: relative; font: 600 .8rem var(--mono) }
+    #cursor { position: absolute; top: 0; bottom: 0; border-left: 2px solid #27343d; pointer-events: none }
+    #cursor::before { content: ""; position: absolute; left: -5px; top: -1px; border: 4px solid transparent; border-top: 6px solid #27343d }
+    .axis { grid-column: 2; display: flex; justify-content: space-between; position: relative; height: 22px; color: var(--secondary-text); font: .72rem/22px var(--mono) }
+    .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+    .axis span:nth-child(2) { left: calc(100% / 3) } .axis span:nth-child(3) { left: calc(200% / 3) } .axis span:last-child { left: 100% }
+    .console { background: #102532; color: #e7f2f7; border-radius: 8px; margin-top: 20px; overflow: hidden; font-family: var(--mono) }
+    .console strong { display: block; padding: 6px 12px; background: #193444; color: #d3e6ee; font-size: .79rem }
+    #output { display: block; padding: 8px 12px; min-height: 4.1em; font: .9rem/1.5 var(--mono); white-space: pre-wrap }
+    #output:empty::after { content: ""; display: inline-block; width: .56em; height: 1em; background: #8ed3ad; vertical-align: middle }
+    pre { margin: 12px -8px 0; padding: 2px 0; overflow-x: auto; tab-size: 4; font: .82rem/1.65 var(--mono) }
+    pre code { font: inherit; display: block; min-width: max-content }
+    .line { display: block; min-height: 1.65em; border-left: 3px solid transparent; padding-right: .55rem }
+    .line::before { content: attr(data-line); display: inline-block; width: 2.45em; margin-right: .85em; text-align: right; color: #647078; font-size: .85em }
+    .line[aria-current="step"] { background: #dfebf3; border-color: var(--primary) }
+    .keyword { color: #653a86 } .string { color: #245c53 }
+    .step { grid-column: 1 / -1; border-top: 1px solid var(--line); padding: 16px clamp(15px, 2.4vw, 28px) 20px }
+    .readout { min-height: 3.1em }
+    #step-count { font: 600 .77rem var(--mono); color: var(--secondary-text) }
+    #note { margin-top: 5px }
+    .navigation { margin-top: 12px; flex-wrap: wrap }
+    .navigation button { padding: .44rem .9rem; border: 1px solid #c8cfd2; background: white; border-radius: 7px; font-size: .92rem; font-weight: 600 }
+    .navigation button:disabled { opacity: .45; cursor: default }
+    .navigation #play { background: var(--primary); border-color: var(--primary); color: white; min-width: 7.3rem }
+    button:not(:disabled):hover { filter: brightness(.95) }
+    @media (max-width: 740px) {
+      main { max-width: 620px }
+      .lesson { grid-template-columns: 1fr }
+      .step { grid-row: 2 }
+      .source { border-left: 0; border-top: 1px solid var(--line) }
+      .chart { --label: 6.5rem; margin-top: 14px }
+      .names, .tracks { grid-template-rows: repeat(2, 44px) }
+      .console { margin-top: 8px }
+      pre { font-size: .79rem; line-height: 1.5 }
+      .line { min-height: 1.5em }
+    }
+    @media (max-width: 360px) {
+      .examples button { font-size: .85rem; padding: .42rem .48rem }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Kako radi event loop?</h1>
+  </header>
+  <nav class="examples" aria-label="Odabir primjera">
+    <button type="button" data-mode="serial" aria-pressed="true">Slijedno - await</button>
+    <button type="button" data-mode="tasks" aria-pressed="false">Konkurentno - create_task</button>
+    <button type="button" data-mode="gather" aria-pressed="false">Konkurentno - gather</button>
+  </nav>
+  <noscript>Za prolazak kroz korake uključi JavaScript.</noscript>
+  <div class="lesson">
+    <figure class="visual" aria-labelledby="chart-title">
+      <figcaption>
+        <div class="heading"><h2 id="chart-title">Vrijeme čekanja</h2><span id="clock"></span></div>
+        <p class="figure-note">Trake prikazuju čekanje u <code>sleep()</code>, a crta vrijeme u programu.</p>
+      </figcaption>
+      <div class="chart">
+        <div class="names">
+          <div class="name"><strong>Korutina A</strong><span class="state" id="state-a"></span></div>
+          <div class="name"><strong>Korutina B</strong><span class="state" id="state-b"></span></div>
+        </div>
+        <div class="tracks" aria-hidden="true">
+          <div class="lane"><div class="bar bar-a"><span class="elapsed"></span><b>2 s</b></div></div>
+          <div class="lane"><div class="bar bar-b"><span class="elapsed"></span><b>1 s</b></div></div>
+          <div id="cursor"></div>
+        </div>
+        <div class="axis" aria-hidden="true"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span></div>
+      </div>
+      <div class="console"><strong>Konzola · ispis</strong><samp id="output"></samp></div>
+    </figure>
+    <section class="source" aria-labelledby="source-title">
+      <h2 id="source-title">Python kod</h2>
+      <pre><code id="code"></code></pre>
+    </section>
+    <section class="step" aria-label="Upravljanje primjerom">
+      <div class="readout" role="status" aria-atomic="true">
+        <span id="step-count"></span>
+        <p id="note"></p>
+      </div>
+      <div class="navigation">
+        <button type="button" id="play">Pokreni simulaciju</button>
+        <button type="button" id="prev" disabled>Natrag</button>
+        <button type="button" id="next">Dalje →</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  const common = [
+    'import asyncio',
+    '',
+    'async def posao(ime, sekunde):',
+    '    await asyncio.sleep(sekunde)',
+    '    print(ime)',
+    '',
+    'async def main():'
+  ];
+  const examples = {
+    serial: {
+      code: ['    await posao("A", 2)', '    await posao("B", 1)'],
+      startB: 2,
+      steps: [
+        { line: 8, time: 0, a: 'Izvršava se', b: 'Nije pokrenuta', note: '`main` ulazi u korutinu `A`. Do poziva `B` doći će tek kad `A` završi.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Nije pokrenuta', note: '`A` dolazi do `sleep(2)` i prepušta izvođenje petlji. `B` još nije pozvana.' },
+        { line: 5, time: 2, a: 'Izvršava se', b: 'Nije pokrenuta', print: 'A', note: 'Nakon 2 s petlja nastavlja izvođenje `A`. Ispisuje se `A`.' },
+        { line: 9, time: 2, a: 'Završila', b: 'Izvršava se', note: '`A` je završila. `main` sada ulazi u korutinu `B`, unutar istog zadatka.' },
+        { line: 4, time: 2, a: 'Završila', b: 'Čeka', note: '`B` dolazi do `sleep(1)`. Njezina sekunda čekanja počinje tek sada.' },
+        { line: 5, time: 3, a: 'Završila', b: 'Završila', print: 'B', note: '`B` ispisuje `B` i završava. Čekanja su trajala jedno za drugim, ukupno oko 3 s.' }
+      ]
+    },
+    tasks: {
+      code: ['    a = asyncio.create_task(posao("A", 2))', '    b = asyncio.create_task(posao("B", 1))', '    await a', '    await b'],
+      startB: 0,
+      steps: [
+        { line: 8, time: 0, a: 'Raspoređena', b: 'Nije pokrenuta', note: '`create_task` raspoređuje `A` za izvođenje (schedule). `main` i dalje izvršava svoj kod.' },
+        { line: 9, time: 0, a: 'Raspoređena', b: 'Raspoređena', note: '`main` raspoređuje i `B`. Oba su zadatka spremna, a tijelo nijedne korutine još se nije počelo izvoditi.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Raspoređena', note: 'Na `await a` zadatak `main` prepušta izvođenje petlji. Petlja pokreće `A` (execute). Na `sleep(2)` `A` prepušta izvođenje petlji, a `B` je već spremna.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Čeka', note: 'Petlja pokreće `B`. `B` dolazi do `sleep(1)` dok `A` još čeka. Njihova se čekanja preklapaju.' },
+        { line: 5, time: 1, a: 'Čeka', b: 'Izvršava se', print: 'B', note: 'Nakon 1 s petlja nastavlja `B` i ispisuje se `B`. `main` još uvijek čeka `A`.' },
+        { line: 5, time: 2, a: 'Završila', b: 'Završila', print: 'A', note: 'Nakon 2 s ispisuje se `A`. Oba su zadatka gotova pa `main` prolazi kroz `await b` i završava.' },
+      ]
+    },
+    gather: {
+      code: ['    await asyncio.gather(', '        posao("A", 2), posao("B", 1)', '    )'],
+      startB: 0,
+      steps: [
+        { line: 8, time: 0, a: 'Raspoređena', b: 'Raspoređena', note: '`gather` raspoređuje obje korutine. `main` čeka da obje završe.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Raspoređena', note: 'Petlja pokreće `A`. Na `sleep(2)` korutina prepušta izvođenje petlji.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Čeka', note: 'Petlja pokreće `B`. Njezin `sleep(1)` preklapa se s čekanjem korutine `A`.' },
+        { line: 5, time: 1, a: 'Čeka', b: 'Izvršava se', print: 'B', note: 'Nakon 1 s ispisuje se `B`. `gather` još čeka `A`.' },
+        { line: 5, time: 2, a: 'Izvršava se', b: 'Završila', print: 'A', note: 'Nakon 2 s nastavlja se `A` i ispisuje svoje ime.' },
+        { line: 8, time: 2, a: 'Završila', b: 'Završila', note: 'Obje su korutine završile. `main` nastavlja nakon poziva `gather` i završava nakon oko 2 s.' }
+      ]
+    }
+  };
+
+  const byId = id => document.getElementById(id);
+  const buttons = document.querySelectorAll('[data-mode]');
+  const bars = document.querySelectorAll('.bar');
+  let mode = 'serial';
+  let index = 0;
+
+  function showCode(lines) {
+    const rows = lines.map((source, i) => {
+      const row = document.createElement('span');
+      row.className = 'line';
+      row.dataset.line = i + 1;
+      for (const part of source.split(/(\b(?:import|async|def|await)\b|"[^"]*")/g)) {
+        if (/^(import|async|def|await)$/.test(part) || part.startsWith('"')) {
+          const token = document.createElement('span');
+          token.className = part.startsWith('"') ? 'string' : 'keyword';
+          token.textContent = part;
+          row.append(token);
+        } else {
+          row.append(part);
+        }
+      }
+      return row;
+    });
+    byId('code').replaceChildren(...rows);
+  }
+
+  function render() {
+    const { steps, startB } = examples[mode];
+    const step = steps[index];
+    const last = index === steps.length - 1;
+    byId('prev').disabled = index === 0;
+    byId('next').textContent = last ? 'Ispočetka ↺' : 'Dalje →';
+    byId('clock').textContent = 't ≈ ' + step.time + ' s';
+    for (const [id, state] of [['state-a', step.a], ['state-b', step.b]]) {
+      const label = byId(id);
+      label.textContent = state;
+      label.classList.toggle('running', state === 'Izvršava se');
+      label.classList.toggle('pending', state === 'Nije pokrenuta');
+    }
+    byId('cursor').style.left = (step.time / 3 * 100) + '%';
+    bars[1].style.setProperty('--start', (startB / 3 * 100) + '%');
+    const elapsed = [Math.min(step.time / 2, 1), Math.max(0, Math.min(step.time - startB, 1))];
+    bars.forEach((bar, i) => {
+      const state = i === 0 ? step.a : step.b;
+      bar.classList.toggle('upcoming', elapsed[i] === 0 && state !== 'Čeka');
+      bar.querySelector('.elapsed').style.width = (100 * elapsed[i]) + '%';
+    });
+    byId('output').textContent = steps.slice(0, index + 1).filter(s => s.print).map(s => s.print).join('\n');
+    for (const row of byId('code').children) {
+      if (Number(row.dataset.line) === step.line) row.setAttribute('aria-current', 'step');
+      else row.removeAttribute('aria-current');
+    }
+    byId('step-count').textContent = 'Korak ' + (index + 1) + ' / ' + steps.length;
+    byId('note').replaceChildren(...step.note.split('`').map((part, i) => {
+      if (i % 2 === 0) return part;
+      const code = document.createElement('code');
+      code.textContent = part;
+      return code;
+    }));
+  }
+
+  let timer = null;
+  function stopPlayback() {
+    clearInterval(timer);
+    timer = null;
+    byId('play').textContent = 'Pokreni simulaciju';
+  }
+
+  byId('play').addEventListener('click', () => {
+    if (timer !== null) {
+      stopPlayback();
+      return;
+    }
+    index = 0;
+    render();
+    byId('play').textContent = 'Zaustavi simulaciju';
+    timer = setInterval(() => {
+      index++;
+      render();
+      if (index === examples[mode].steps.length - 1) stopPlayback();
+    }, 2000);
+  });
+
+  function selectExample(selected) {
+    stopPlayback();
+    mode = selected;
+    index = 0;
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+    const lines = [...common, ...examples[mode].code, '', 'asyncio.run(main())'];
+    console.assert(examples[mode].steps.every(step => lines[step.line - 1]?.trim()), 'Korak mora označiti postojeći redak koda.');
+    showCode(lines);
+    render();
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => selectExample(button.dataset.mode)));
+  byId('prev').addEventListener('click', () => { stopPlayback(); index--; render(); });
+  byId('next').addEventListener('click', () => {
+    stopPlayback();
+    index = (index + 1) % examples[mode].steps.length;
+    render();
+  });
+  selectExample(mode);
+</script>
+</body>
+</html>

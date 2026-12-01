@@ -3,101 +3,151 @@
 **Moduli `random` i `datetime`**
 
 ```python
-random.random() # vraća slučajni float između [0.0 i 1.0)
-random.randint(a, b) # vraća slučajni cijeli broj između a i b (uključivo)
-random.choice(iterable) # vraća slučajni element iz iterable
-random.choices(iterable, weights=None, k=1) # vraća listu od k slučajnih elemenata iz iterable, s opcionalnim weightovima
-random.uniform(a, b) # vraća slučajni float između a i b (može uključivati oba kraja)
-datetime.now() # vraća trenutni datum i vrijeme
-datetime.fromisoformat(date_string) # parsira ISO formatirani string u datetime objekt
-datetime.timestamp() # convert u UNIX timestamp
-datetime.timedelta(days=0, seconds=0, microseconds=0, milliseconds=0, minutes=0, hours=0, weeks=0) # predstavlja vremenski interval
-datetime.datetime +- datetime.timedelta # zbrajanje/oduzimanje datuma i vremenskog intervala
+import random
+from datetime import datetime, timedelta
+
+random.random()  # broj iz intervala [0, 1)
+random.randint(a, b)  # cijeli broj od a do b, uključivo
+random.uniform(a, b)  # slučajni realni broj
+random.choice(popis)  # jedan slučajni element
+random.choices(popis, weights=tezine, k=n)  # n odabira s vraćanjem
+sad = datetime.now()  # trenutačni datum i vrijeme
+datum = datetime.fromisoformat(tekst)  # datum iz ISO zapisa
+datum.timestamp()  # sekunde od Unix epohe
+datum + timedelta(days=1)  # dodaj jedan dan
+datum - sad  # razlika kao timedelta
 ```
 
 **Funkcije višeg reda i druge korisne funkcije**
 
 ```python
-map(fn, iterables) # primjenjuje 'fn' na svaki element iz 'iterables'.
-filter(fn, iterables) # filtrira elemente 'iterables' prema predikatu 'fn'.
-any(iterables) # vraća True ako je bilo koji element 'iterables' True
-all(iterables) # vraća True ako su svi elementi 'iterables' True
-sorted(iterables, key=fn, reverse=False) # sortira 'iterables' prema 'fn'; reverse=True za obrnut redoslijed
-sum(iterables) # zbraja sve elemente iz 'iterables'
-min/max(iterables, key=fn) # vraća minimalni/maksimalni element iz 'iterables' prema 'fn' (opcionalno)
-```
-
-```python
-lambda argument_1, argument_2, ...: izraz # anonimna funkcija
-lambda argument: izraz_if_true if condition else izraz_if_false # lambda s if-else
+lambda a, b: a + b  # anonimna funkcija
+lambda x: x if x >= 0 else -x  # uvjetni izraz
+map(fn, elementi)  # primijeni fn na svaki element
+filter(uvjet, elementi)  # zadrži elemente koji zadovoljavaju uvjet
+any(elementi)  # barem jedan istinit element
+all(elementi)  # svi elementi istiniti
+sorted(elementi, key=fn, reverse=True)  # silazno prema fn
+sum(elementi)  # zbroj elemenata
+min(elementi, key=fn)  # element s najmanjim fn(x)
+max(elementi, key=fn)  # element s najvećim fn(x)
 ```
 
 **Comprehension sintaksa**
 
 ```python
-[expression for item in iterable] # list comp
-[expression for item in iterable if condition] # list comp s if
-{key_expression: value_expression for item in iterable} # dict comp
-{key_expression: value_expression1 for item in iterable for item2 in iterable2} # s više iterables
-{key_expression: value_expression for item in iterable if condition} # dict comp s if
-[expression1 if condition else expression2 for element in iterable] # list comp s if-else
-{key_expression: value_expression1 if condition else value_expression2 for item in iterable} # dict comp s if-else
-[expression for item_1, item_2 in zip(list1, list2, list3, ...)] # list comp s više iterables
+[f(x) for x in elementi]  # izgradi listu
+[f(x) for x in elementi if uvjet(x)]  # filtriraj pa primijeni f
+[a(x) if uvjet(x) else b(x) for x in elementi]  # odaberi izraz za svaki x
+[(x, y) for x in prvi for y in drugi]  # svi parovi
+{k: v for k, v in zip(kljucevi, vrijednosti)}  # upari ključeve i vrijednosti
+{k: f(v) for k, v in podaci.items() if uvjet(v)}  # filtriraj stavke rječnika
 ```
-
-
 
 **Klase i objekti**
 
 ```python
-class SomeClass:
-  def __init__(self, argument_1_value, argument_2_value):
-    self.argument_1 = argument_1_value
-    self.argument_2 = argument_2_value
-  def some_method(self):
-    return self.argument_1 + self.argument_2
-instance = SomeClass(argument_1_value, argument_2_value)
-instance.some_method()
+class Uredaj:  # definicija klase
+    def __init__(self, oznaka):  # konstruktor
+        self.oznaka = oznaka  # atribut objekta
+    def opis(self):  # metoda
+        return self.oznaka
 
-class SubClass(SuperClass):
-  def __init__(self, argument_1_value, argument_2_value, argument_3_value):
-    super().__init__(argument_1_value, argument_2_value) # poziv konstruktora nadklase
-    self.argument_3 = argument_3_value
+class Kamera(Uredaj):  # nasljeđivanje
+    def __init__(self, oznaka, grad):
+        super().__init__(oznaka)  # pozovi konstruktor nadklase
+        self.grad = grad
+
+kamera = Kamera("K1", "Pula")  # stvori objekt
+kamera.opis()  # pozovi metodu
 ```
+
+<div style="page-break-before: always;"></div>
 
 **asyncio**
 
 ```python
-async def main(): # main korutina
-  pass
-asyncio.run(main()) # pokretanje korutine
-asyncio.sleep(sec) # čekanje u korutini
-await coroutine() # čekanje na završetak korutine
-asyncio.gather(coroutine1, coroutine2, coroutine3...) # schedule, run and wait
-asyncio.gather(*lista, return_exceptions=Bool) # schedule, run and wait s listom korutina/taskova
-asyncio.create_task(coroutine) # izrada/schedule Taska
-await task # čekanje na završetak Taska
-asyncio.wait_for(corutine/task, timeout) # čekanje na Task s timeoutom
-asyncio.TimeoutError # Timeout iznimka
+async def korutina(*args): ...  # Definicija korutine
+asyncio.run(korutina())  # Pokretanje korutine u novoj petlji
+asyncio.get_running_loop()  # Dohvat aktivne petlje
+await korutina()  # Čekanje na rezultat korutine
+await asyncio.sleep(sekunde)  # Čekanje bez blokiranja petlje
+task = asyncio.create_task(korutina())  # Raspoređivanje novog zadatka
+await task  # Čekanje na rezultat zadatka
+await asyncio.gather(*zadaci, return_exceptions=False)  # Rezultati redom predaje
+for z in asyncio.as_completed(zadaci): await z  # Obrada redom završetka
+try: await asyncio.wait_for(zadatak, timeout=sekunde)  # Vremensko ograničenje zadatka
+except asyncio.TimeoutError: ...  # Obrada isteka vremena
+sem = asyncio.Semaphore(n)  # Najviše n istodobnih pristupa
+async with sem: ...  # Zauzimanje i otpuštanje mjesta
+```
 
-try: ... except Exception as e: ... finally: ... # rukovanje iznimkama
+```python
+import asyncio, time
+
+async def posao(x):  # definicija korutine
+    await asyncio.sleep(1)  # čekanje bez blokiranja petlje
+    return x
+
+async def main():
+    task = asyncio.create_task(posao(1))  # rasporedi zadatak
+    rezultat = await task  # pričekaj rezultat
+    zadaci = [asyncio.create_task(posao(x)) for x in elementi]
+    for z in asyncio.as_completed(zadaci):  # redoslijed završetka
+        rezultat = await z
+    r = await asyncio.gather(*zadaci, return_exceptions=True)  # iznimke u rezultatima
+
+asyncio.run(main())  # pokreni petlju događaja
 ```
 
 **aiohttp.ClientSession**
 
 ```python
-with neki_resurs as alias: # context manager sintaksa
-async with aiohttp.ClientSession() as session: # izrada klijentske sesije kroz context manager
-  response = await session.get(url) # slanje GET zahtjeva
-  response = await session.post(url, json=data) # slanje POST zahtjeva s JSON podacima u tijelu zahtjeva
-  response_data = await response.json() # deserijalizacija JSON odgovora
-  response.status # statusni kod odgovora
-# mjerenje vremena izvršavanja programa
-start = time.perf_counter() # ili time.time()
-end = time.perf_counter() # ili time.time()
-print(f"Izvršavanje je trajalo {end - start:.2f} sekundi.")
+async with aiohttp.ClientSession() as session:  # otvori sesiju
+    async with session.get(url, params=parametri) as r:  # GET s URL parametrima
+        status = r.status  # HTTP status
+        r.raise_for_status()  # iznimka za HTTP pogrešku
+        podaci = await r.json()  # učitaj JSON
+    async with session.post(url, json=podaci) as r:  # POST s JSON tijelom
+        tekst = await r.text()  # učitaj tekst odgovora
+```
+
+**httpx.AsyncClient**
+
+```python
+async with httpx.AsyncClient() as client:  # otvori asinkroni klijent
+    r = await client.get(url, params=parametri)  # GET s URL parametrima
+    status = r.status_code  # HTTP status
+    r.raise_for_status()  # provjeri status
+    podaci = r.json()  # dekodiraj JSON bez await
+    r = await client.post(url, json=podaci)  # POST s JSON tijelom
+```
+
+**Semaphore, timeout i retry/backoff**
+
+```python
+async def ponovi(fn, sem, pokusaji=3):  # zadano: tri pokušaja
+    for i in range(pokusaji):
+        try:
+            async with sem:  # zauzmi mjesto do izlaska iz bloka
+                return await asyncio.wait_for(fn(), timeout=2)  # timeout po pokušaju
+        except asyncio.TimeoutError:  # istek vremena
+            if i + 1 == pokusaji:  # zadnji pokušaj
+                raise  # proslijedi iznimku
+            await asyncio.sleep(2 ** i)  # odgoda: 1 s, 2 s…
+
+sem = asyncio.Semaphore(3)  # najviše tri istodobna poziva
+rezultati = await asyncio.gather(*(ponovi(fn, sem) for fn in pozivi))
+```
+
+**Mjerenje vremena**
+
+```python
+pocetak = time.perf_counter()  # početak mjerenja
+await posao(1)  # pričekaj završetak
+trajanje = time.perf_counter() - pocetak  # protekle sekunde
 ```
 
 <footer style="float:right;">
-    <i>FIPU: rs-mid</i> - Službeni šalabahter (5. 12. 2025.)
+    <i>FIPU: rs-mid</i> - Službeni šalabahter (30. 11. 2026.)
 </footer>

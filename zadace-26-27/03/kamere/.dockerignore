@@ -1,0 +1,9 @@
+**
+!requirements.txt
+!/*.py
+!middleware/
+!middleware/*.py
+!models/
+!models/*.py
+!routers/
+!routers/*.py
