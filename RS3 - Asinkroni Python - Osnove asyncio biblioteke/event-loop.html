@@ -45,6 +45,7 @@
     .name strong { font: 700 .9rem var(--mono) }
     .state { margin-top: .13rem; font-size: .78rem; color: var(--secondary-text) }
     .state.running { color: #176637 }
+    .state.waiting { color: #806000 }
     .state.pending { color: #a42525 }
     .tracks { position: relative; border-right: 1px solid #dae0e3; background: repeating-linear-gradient(to right, #dae0e3 0 1px, transparent 1px calc(100% / 3)) }
     .lane { position: relative; display: flex; align-items: center }
@@ -97,7 +98,7 @@
 <body>
 <main>
   <header>
-    <h1>Kako radi event loop?</h1>
+    <h1>Kako radi <em>event loop</em>?</h1>
   </header>
   <nav class="examples" aria-label="Odabir primjera">
     <button type="button" data-mode="serial" aria-pressed="true">Slijedno - await</button>
@@ -158,8 +159,8 @@
       startB: 2,
       steps: [
         { line: 8, time: 0, a: 'Izvršava se', b: 'Nije pokrenuta', note: '`main` ulazi u korutinu `A`. Do poziva `B` doći će tek kad `A` završi.' },
-        { line: 4, time: 0, a: 'Čeka', b: 'Nije pokrenuta', note: '`A` dolazi do `sleep(2)` i prepušta izvođenje petlji. `B` još nije pozvana.' },
-        { line: 5, time: 2, a: 'Izvršava se', b: 'Nije pokrenuta', print: 'A', note: 'Nakon 2 s petlja nastavlja izvođenje `A`. Ispisuje se `A`.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Nije pokrenuta', note: '`A` dolazi do `sleep(2)` i prepušta izvođenje *event loopu*. `B` još nije pozvana.' },
+        { line: 5, time: 2, a: 'Izvršava se', b: 'Nije pokrenuta', print: 'A', note: 'Nakon 2 s *event loop* nastavlja izvođenje `A`. Ispisuje se `A`.' },
         { line: 9, time: 2, a: 'Završila', b: 'Izvršava se', note: '`A` je završila. `main` sada ulazi u korutinu `B`, unutar istog zadatka.' },
         { line: 4, time: 2, a: 'Završila', b: 'Čeka', note: '`B` dolazi do `sleep(1)`. Njezina sekunda čekanja počinje tek sada.' },
         { line: 5, time: 3, a: 'Završila', b: 'Završila', print: 'B', note: '`B` ispisuje `B` i završava. Čekanja su trajala jedno za drugim, ukupno oko 3 s.' }
@@ -171,9 +172,9 @@
       steps: [
         { line: 8, time: 0, a: 'Raspoređena', b: 'Nije pokrenuta', note: '`create_task` raspoređuje `A` za izvođenje (schedule). `main` i dalje izvršava svoj kod.' },
         { line: 9, time: 0, a: 'Raspoređena', b: 'Raspoređena', note: '`main` raspoređuje i `B`. Oba su zadatka spremna, a tijelo nijedne korutine još se nije počelo izvoditi.' },
-        { line: 4, time: 0, a: 'Čeka', b: 'Raspoređena', note: 'Na `await a` zadatak `main` prepušta izvođenje petlji. Petlja pokreće `A` (execute). Na `sleep(2)` `A` prepušta izvođenje petlji, a `B` je već spremna.' },
-        { line: 4, time: 0, a: 'Čeka', b: 'Čeka', note: 'Petlja pokreće `B`. `B` dolazi do `sleep(1)` dok `A` još čeka. Njihova se čekanja preklapaju.' },
-        { line: 5, time: 1, a: 'Čeka', b: 'Izvršava se', print: 'B', note: 'Nakon 1 s petlja nastavlja `B` i ispisuje se `B`. `main` još uvijek čeka `A`.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Raspoređena', note: 'Na `await a` zadatak `main` prepušta izvođenje *event loopu*. *Event loop* pokreće `A` (execute). Na `sleep(2)` `A` prepušta izvođenje *event loopu*, a `B` je već spremna.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Čeka', note: '*Event loop* pokreće `B`. `B` dolazi do `sleep(1)` dok `A` još čeka. Njihova se čekanja preklapaju.' },
+        { line: 5, time: 1, a: 'Čeka', b: 'Izvršava se', print: 'B', note: 'Nakon 1 s *event loop* nastavlja `B` i ispisuje se `B`. `main` još uvijek čeka `A`.' },
         { line: 5, time: 2, a: 'Završila', b: 'Završila', print: 'A', note: 'Nakon 2 s ispisuje se `A`. Oba su zadatka gotova pa `main` prolazi kroz `await b` i završava.' },
       ]
     },
@@ -182,8 +183,8 @@
       startB: 0,
       steps: [
         { line: 8, time: 0, a: 'Raspoređena', b: 'Raspoređena', note: '`gather` raspoređuje obje korutine. `main` čeka da obje završe.' },
-        { line: 4, time: 0, a: 'Čeka', b: 'Raspoređena', note: 'Petlja pokreće `A`. Na `sleep(2)` korutina prepušta izvođenje petlji.' },
-        { line: 4, time: 0, a: 'Čeka', b: 'Čeka', note: 'Petlja pokreće `B`. Njezin `sleep(1)` preklapa se s čekanjem korutine `A`.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Raspoređena', note: '*Event loop* pokreće `A`. Na `sleep(2)` korutina prepušta izvođenje *event loopu*.' },
+        { line: 4, time: 0, a: 'Čeka', b: 'Čeka', note: '*Event loop* pokreće `B`. Njezin `sleep(1)` preklapa se s čekanjem korutine `A`.' },
         { line: 5, time: 1, a: 'Čeka', b: 'Izvršava se', print: 'B', note: 'Nakon 1 s ispisuje se `B`. `gather` još čeka `A`.' },
         { line: 5, time: 2, a: 'Izvršava se', b: 'Završila', print: 'A', note: 'Nakon 2 s nastavlja se `A` i ispisuje svoje ime.' },
         { line: 8, time: 2, a: 'Završila', b: 'Završila', note: 'Obje su korutine završile. `main` nastavlja nakon poziva `gather` i završava nakon oko 2 s.' }
@@ -228,6 +229,7 @@
       const label = byId(id);
       label.textContent = state;
       label.classList.toggle('running', state === 'Izvršava se');
+      label.classList.toggle('waiting', state === 'Čeka');
       label.classList.toggle('pending', state === 'Nije pokrenuta');
     }
     byId('cursor').style.left = (step.time / 3 * 100) + '%';
@@ -244,11 +246,11 @@
       else row.removeAttribute('aria-current');
     }
     byId('step-count').textContent = 'Korak ' + (index + 1) + ' / ' + steps.length;
-    byId('note').replaceChildren(...step.note.split('`').map((part, i) => {
+    byId('note').replaceChildren(...step.note.split(/(`[^`]+`|\*[^*]+\*)/g).map((part, i) => {
       if (i % 2 === 0) return part;
-      const code = document.createElement('code');
-      code.textContent = part;
-      return code;
+      const element = document.createElement(part.startsWith('*') ? 'em' : 'code');
+      element.textContent = part.slice(1, -1);
+      return element;
     }));
   }
 
