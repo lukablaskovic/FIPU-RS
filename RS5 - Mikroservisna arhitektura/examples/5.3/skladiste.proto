@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+service Skladiste {
+  rpc ProvjeriZalihu (Upit) returns (Stanje);
+  rpc PratiZalihu (Upit) returns (stream Stanje);
+}
+
+message Upit {
+  string sifra_proizvoda = 1;
+}
+
+message Stanje {
+  int32 kolicina = 1;
+}

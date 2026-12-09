@@ -23,7 +23,7 @@ export function assetPath(url) {
   return name.startsWith('/') ? null : name;
 }
 
-export function prepareDocument() {
+export function prepareDocument(exampleFiles = []) {
   document.querySelectorAll('details').forEach(item => { item.open = true; });
   const text = item => item.textContent.replace(/\s+/g, ' ').trim();
   const headings = [...document.querySelectorAll('h1, h2, h3, h4, h5, h6')];
@@ -32,6 +32,13 @@ export function prepareDocument() {
     // Pandoc spells emoji out in IDs; existing Typora TOCs omit them.
     const matches = headings.filter(heading => text(heading) === text(link));
     if (matches.length === 1) link.setAttribute('href', '#' + matches[0].id);
+  }
+  // The PDF can travel separately from the examples in the checkout.
+  for (const link of document.querySelectorAll('a[href^="examples/"]')) {
+    const url = new URL(link.href);
+    const name = decodeURIComponent(url.pathname.slice(1)).normalize('NFC');
+    const view = exampleFiles.includes(name) ? 'blob' : 'tree';
+    link.href = `https://github.com/lukablaskovic/FIPU-RS/${view}/main${url.pathname}${url.search}${url.hash}`;
   }
 }
 
@@ -42,6 +49,7 @@ export async function render({ script } = {}) {
   { cwd: directory, encoding: 'utf8' }));
   const assets = new Map(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: root, encoding: 'utf8' })
     .split('\0').filter(Boolean).map(name => [name.normalize('NFC'), name]));
+  const exampleFiles = [...assets.keys()].filter(name => name.includes('/examples/'));
   const scratch = mkdtempSync(path.join(tmpdir(), 'course-pdf-'));
   const css = readFileSync(path.join(directory, 'pdf.css'), 'utf8');
   const template = path.join(scratch, 'template.html');
@@ -80,7 +88,7 @@ export async function render({ script } = {}) {
         '--variable', `base=${base}`, '--metadata', `pagetitle=${path.basename(markdown, '.md')}`],
       { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
       await page.goto(base, { waitUntil: 'networkidle', timeout: 120000 });
-      await page.evaluate(prepareDocument);
+      await page.evaluate(prepareDocument, exampleFiles);
       await page.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all([...document.images].map(image => image.decode().catch(() => {})));

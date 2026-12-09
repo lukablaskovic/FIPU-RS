@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="604" viewBox="0 0 1440 604" role="img" aria-labelledby="title description">
+  <title id="title">Webshop - tri servisa s vlastitim bazama</title>
+  <desc id="description">Katalog na portu 8080 čita katalog.db, Naručivanje na portu 8081 koristi narudzbe.db, a Plaćanje na portu 8082 koristi placanja.db. Klijentska sesija Naručivanja šalje GET /proizvodi/7 web poslužitelju Kataloga i POST /placanja web poslužitelju Plaćanja.</desc>
+  <defs>
+    <marker id="strelica" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="m2 2 8 5-8 5" fill="none" stroke="#334155" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="604" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#172334" text-anchor="middle">
+    <text x="720" y="52" font-size="35">Webshop - tri servisa s vlastitim bazama</text>
+    <g>
+      <rect x="28" y="91" width="310" height="420" rx="18" fill="#f4f6f8" stroke="#64748b" stroke-width="2.7"/>
+      <text x="183" y="128" font-size="24">katalog_servis/</text>
+      <rect x="53" y="148" width="260" height="72" rx="15" fill="#e1f4f1" stroke="#0d9488" stroke-width="2.7" stroke-dasharray="7 5"/>
+      <path transform="translate(66 168)" fill="#334155" stroke="none" d="M0 6a15 6 0 1 0 30 0a15 6 0 1 0 -30 0ZM0 10c6 6 24 6 30 0v5c0 8-30 8-30 0ZM0 19c6 6 24 6 30 0v6c0 8-30 8-30 0Z"/>
+      <text x="203" y="178" font-size="21">SQLite</text>
+      <text x="203" y="204" font-size="19">katalog.db</text>
+      <rect x="43" y="267" width="280" height="155" rx="16" fill="#fff" stroke="#64748b" stroke-width="2.7"/>
+      <text x="195" y="296" font-size="21">katalog_servis.py</text>
+      <rect x="55" y="313" width="256" height="76" rx="15" fill="#0d9488"/>
+      <text x="183" y="345" font-size="23" fill="#fff">Web poslužitelj</text>
+      <text x="183" y="373" font-size="20" fill="#fff">localhost:8080</text>
+      <path d="M63 313V221" fill="none" stroke="#334155" stroke-width="2.7" stroke-dasharray="6 5" marker-end="url(#strelica)"/>
+    </g>
+    <g>
+      <rect x="565" y="91" width="310" height="420" rx="18" fill="#f4f6f8" stroke="#64748b" stroke-width="2.7"/>
+      <text x="720" y="128" font-size="24">narucivanje_servis/</text>
+      <rect x="590" y="148" width="260" height="72" rx="15" fill="#e1f4f1" stroke="#0d9488" stroke-width="2.7" stroke-dasharray="7 5"/>
+      <path transform="translate(603 168)" fill="#334155" stroke="none" d="M0 6a15 6 0 1 0 30 0a15 6 0 1 0 -30 0ZM0 10c6 6 24 6 30 0v5c0 8-30 8-30 0ZM0 19c6 6 24 6 30 0v6c0 8-30 8-30 0Z"/>
+      <text x="740" y="178" font-size="21">SQLite</text>
+      <text x="740" y="204" font-size="19">narudzbe.db</text>
+      <rect x="580" y="267" width="280" height="220" rx="16" fill="#fff" stroke="#64748b" stroke-width="2.7"/>
+      <text x="732" y="296" font-size="21">narucivanje_servis.py</text>
+      <rect x="592" y="313" width="256" height="76" rx="15" fill="#0d9488"/>
+      <text x="720" y="345" font-size="23" fill="#fff">Web poslužitelj</text>
+      <text x="720" y="373" font-size="20" fill="#fff">localhost:8081</text>
+      <path d="M600 313V221" fill="none" stroke="#334155" stroke-width="2.7" stroke-dasharray="6 5" marker-end="url(#strelica)"/>
+      <rect x="592" y="407" width="256" height="65" rx="15" fill="#2563eb"/>
+      <text x="720" y="435" font-size="22" fill="#fff">Klijentska sesija</text>
+      <text x="720" y="459" font-size="18" fill="#fff">aiohttp.ClientSession</text>
+    </g>
+    <g>
+      <rect x="1102" y="91" width="310" height="420" rx="18" fill="#f4f6f8" stroke="#64748b" stroke-width="2.7"/>
+      <text x="1257" y="128" font-size="24">placanje_servis/</text>
+      <rect x="1127" y="148" width="260" height="72" rx="15" fill="#e1f4f1" stroke="#0d9488" stroke-width="2.7" stroke-dasharray="7 5"/>
+      <path transform="translate(1140 168)" fill="#334155" stroke="none" d="M0 6a15 6 0 1 0 30 0a15 6 0 1 0 -30 0ZM0 10c6 6 24 6 30 0v5c0 8-30 8-30 0ZM0 19c6 6 24 6 30 0v6c0 8-30 8-30 0Z"/>
+      <text x="1277" y="178" font-size="21">SQLite</text>
+      <text x="1277" y="204" font-size="19">placanja.db</text>
+      <rect x="1117" y="267" width="280" height="155" rx="16" fill="#fff" stroke="#64748b" stroke-width="2.7"/>
+      <text x="1269" y="296" font-size="21">placanje_servis.py</text>
+      <rect x="1129" y="313" width="256" height="76" rx="15" fill="#0d9488"/>
+      <text x="1257" y="345" font-size="23" fill="#fff">Web poslužitelj</text>
+      <text x="1257" y="373" font-size="20" fill="#fff">localhost:8082</text>
+      <path d="M1137 313V221" fill="none" stroke="#334155" stroke-width="2.7" stroke-dasharray="6 5" marker-end="url(#strelica)"/>
+    </g>
+    <g fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#strelica)">
+      <path d="M592 444H360V351H312"/>
+      <path d="M848 444H1080V351H1128"/>
+    </g>
+    <g font-size="21">
+      <text x="463" y="414">GET /proizvodi/7</text>
+      <text x="977" y="414">POST /placanja</text>
+      <text x="720" y="550">Pune strelice označavaju HTTP zahtjeve koje <tspan font-style="italic">NaručivanjeServis</tspan> šalje drugim servisima.</text>
+      <text x="720" y="579">Isprekidane strelice označavaju lokalne SQL upite koje svaki servis šalje svojoj bazi podataka.</text>
+    </g>
+  </g>
+</svg>

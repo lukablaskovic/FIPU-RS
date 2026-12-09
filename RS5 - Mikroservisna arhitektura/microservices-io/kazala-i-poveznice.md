@@ -1,0 +1,140 @@
+# Tematska kazala i provjera adresa
+
+[Početak mape](README.md) · [Procjena RS5](procjena-rs5.md)
+
+Broj uz oznaku označava stavke koje je autor svrstao pod nju. Članak može nositi više oznaka. Veličina pojedinog kazala zato govori o načinu označavanja izvornika.
+
+## Oznake
+
+| Tema | Stavke | Sadržaj kazala | Adresa |
+| --- | ---: | --- | --- |
+| ancient lore | 2 | Starija načela razvoja softvera koja su i danas primjenjiva, uključujući Lehmanove zakone. | [Kazalo](https://microservices.io/tags/ancient%20lore.html) · [alternativna adresa](https://microservices.io/tags/ancient%20lore) |
+| anti-patterns | 19 | Ponavljajući pogrešni pristupi, od migracije radi same migracije do pretjerane podjele servisa. | [Kazalo](https://microservices.io/tags/anti-patterns.html) · [alternativna adresa](https://microservices.io/tags/anti-patterns) |
+| api gateway | 1 | Primjer autentifikacije vanjskog klijenta na pristupniku. | [Kazalo](https://microservices.io/tags/api%20gateway.html) · [alternativna adresa](https://microservices.io/tags/api%20gateway) |
+| application api | 1 | API aplikacije prema vanjskim klijentima i prilagodba sučelja pojedinom klijentu. | [Kazalo](https://microservices.io/tags/application%20api.html) · [alternativna adresa](https://microservices.io/tags/application%20api) |
+| application architecture | 37 | Izbor arhitekturnog stila, rad s poddomenama i svojstva cjelokupne aplikacije. | [Kazalo](https://microservices.io/tags/application%20architecture.html) · [alternativna adresa](https://microservices.io/tags/application%20architecture) |
+| architecting | 122 | Najširi skup tekstova o projektiranju, odlučivanju i razvoju arhitekture. | [Kazalo](https://microservices.io/tags/architecting.html) · [alternativna adresa](https://microservices.io/tags/architecting) |
+| architecture documentation | 8 | Dijagrami, scenariji i opis ponašanja sustava razumljiv različitim članovima tima. | [Kazalo](https://microservices.io/tags/architecture%20documentation.html) · [alternativna adresa](https://microservices.io/tags/architecture%20documentation) |
+| architecture | 20 | Pitanja i svojstva koja utječu na arhitekturu, od zahtjeva do tehnoloških kompromisa. | [Kazalo](https://microservices.io/tags/architecture.html) · [alternativna adresa](https://microservices.io/tags/architecture) |
+| assemblage | 12 | Koraci postupka Assemblage od sistemskih operacija do granica i suradnje servisa. | [Kazalo](https://microservices.io/tags/assemblage.html) · [alternativna adresa](https://microservices.io/tags/assemblage) |
+| automation | 9 | Automatizacija ponavljajućih razvojnih i operativnih zadataka. | [Kazalo](https://microservices.io/tags/automation.html) · [alternativna adresa](https://microservices.io/tags/automation) |
+| beer | 1 | Osobni osvrt iz pivnice koji kroz brodske kontejnere razmatra metaforu softverskog kontejnera. | [Kazalo](https://microservices.io/tags/beer.html) · [alternativna adresa](https://microservices.io/tags/beer) |
+| books | 7 | Osvrti na stručnu i drugu literaturu uz izdanja autorove knjige. | [Kazalo](https://microservices.io/tags/books.html) · [alternativna adresa](https://microservices.io/tags/books) |
+| build vs buy | 1 | Primjena Wardleyjevih mapa pri odluci između kupnje i vlastitog razvoja. | [Kazalo](https://microservices.io/tags/build%20vs%20buy.html) · [alternativna adresa](https://microservices.io/tags/build%20vs%20buy) |
+| containers | 4 | Kontejner kao jedinica pokretanja aplikacije i njegova uloga u razvojnom procesu. | [Kazalo](https://microservices.io/tags/containers.html) · [alternativna adresa](https://microservices.io/tags/containers) |
+| context engineering | 2 | Davanje prikladnog konteksta i korisnih sučelja agentima za razvoj softvera. | [Kazalo](https://microservices.io/tags/context%20engineering.html) · [alternativna adresa](https://microservices.io/tags/context%20engineering) |
+| culture | 2 | Radna kultura, iskustvo napretka i uvjeti za održiv razvoj. | [Kazalo](https://microservices.io/tags/culture.html) · [alternativna adresa](https://microservices.io/tags/culture) |
+| Cynefin | 2 | Cynefin i eksperimentalni rad s generativnim modelima. | [Kazalo](https://microservices.io/tags/Cynefin.html) · [alternativna adresa](https://microservices.io/tags/Cynefin) |
+| dark energy and dark matter | 27 | Razlozi za razdvajanje servisa i troškovi koji govore u prilog zajedničkoj implementaciji. | [Kazalo](https://microservices.io/tags/dark%20energy%20and%20dark%20matter.html) · [alternativna adresa](https://microservices.io/tags/dark%20energy%20and%20dark%20matter) |
+| DDD | 3 | Omeđeni konteksti, domenski model i odluke o fizičkoj podjeli sustava. | [Kazalo](https://microservices.io/tags/DDD.html) · [alternativna adresa](https://microservices.io/tags/DDD) |
+| decision making | 15 | Kako obrazložiti tehničku odluku, uzeti u obzir okolnosti i usporediti posljedice. | [Kazalo](https://microservices.io/tags/decision%20making.html) · [alternativna adresa](https://microservices.io/tags/decision%20making) |
+| deliberative design | 5 | Namjerno projektiranje, savjetovanje i preispitivanje odluka. | [Kazalo](https://microservices.io/tags/deliberative%20design.html) · [alternativna adresa](https://microservices.io/tags/deliberative%20design) |
+| deployability | 3 | Svojstva arhitekture koja omogućuju samostalno i pouzdano postavljanje izmjene. | [Kazalo](https://microservices.io/tags/deployability.html) · [alternativna adresa](https://microservices.io/tags/deployability) |
+| deployment pipeline | 21 | Brzina, automatizacija i provjere na putu od promjene koda do isporuke. | [Kazalo](https://microservices.io/tags/deployment%20pipeline.html) · [alternativna adresa](https://microservices.io/tags/deployment%20pipeline) |
+| deployment | 15 | Modeli pokretanja, pakiranja i postavljanja servisa. | [Kazalo](https://microservices.io/tags/deployment.html) · [alternativna adresa](https://microservices.io/tags/deployment) |
+| design-time coupling | 12 | Izmjene koje prelaze granice servisa i prisiljavaju timove na zajedničko izdanje. | [Kazalo](https://microservices.io/tags/design-time%20coupling.html) · [alternativna adresa](https://microservices.io/tags/design-time%20coupling) |
+| developer experience | 14 | Povratna informacija, koncentracija, alati i radno iskustvo razvojnog tima. | [Kazalo](https://microservices.io/tags/developer%20experience.html) · [alternativna adresa](https://microservices.io/tags/developer%20experience) |
+| development | 13 | Svakodnevni rad s razvojnim alatima i postupcima, uključujući agente i automatizirane provjere. | [Kazalo](https://microservices.io/tags/development.html) · [alternativna adresa](https://microservices.io/tags/development) |
+| devops | 18 | Prakse koje povezuju razvoj, rad produkcije i učestalost isporuke. | [Kazalo](https://microservices.io/tags/devops.html) · [alternativna adresa](https://microservices.io/tags/devops) |
+| docker | 11 | Praktični primjeri Docker slika i višeplatformske izgradnje. | [Kazalo](https://microservices.io/tags/docker.html) · [alternativna adresa](https://microservices.io/tags/docker) |
+| eventuate platform | 1 | Istraživanje transakcijskih poruka u Oracleu iz perspektive platforme Eventuate. | [Kazalo](https://microservices.io/tags/eventuate%20platform.html) · [alternativna adresa](https://microservices.io/tags/eventuate%20platform) |
+| evolvability | 1 | Mogućnost daljnje promjene arhitekture u kontekstu razvoja s generativnim alatima. | [Kazalo](https://microservices.io/tags/evolvability.html) · [alternativna adresa](https://microservices.io/tags/evolvability) |
+| experimentation | 3 | Mali pokusi, česta isporuka i učenje iz povratnih informacija. | [Kazalo](https://microservices.io/tags/experimentation.html) · [alternativna adresa](https://microservices.io/tags/experimentation) |
+| fast flow | 40 | Skraćivanje vremena od ideje do provjerene promjene kod korisnika. | [Kazalo](https://microservices.io/tags/fast%20flow.html) · [alternativna adresa](https://microservices.io/tags/fast%20flow) |
+| genAI development | 18 | Razvoj uz generativne agente, njihove alate i tijek isporuke. | [Kazalo](https://microservices.io/tags/genAI%20development.html) · [alternativna adresa](https://microservices.io/tags/genAI%20development) |
+| generative AI | 22 | Šira zbirka pokusa, rasprava i arhitekturnih odluka vezanih uz generativnu umjetnu inteligenciju. | [Kazalo](https://microservices.io/tags/generative%20AI.html) · [alternativna adresa](https://microservices.io/tags/generative%20AI) |
+| GitOps | 4 | Verzioniranje željenog stanja i automatizirana isporuka od računala do produkcije. | [Kazalo](https://microservices.io/tags/GitOps.html) · [alternativna adresa](https://microservices.io/tags/GitOps) |
+| glossary | 1 | Poveznica na radni pojmovnik mikroservisne arhitekture. | [Kazalo](https://microservices.io/tags/glossary.html) · [alternativna adresa](https://microservices.io/tags/glossary) |
+| harness engineering | 10 | Izvedba okruženja koje usmjerava i provjerava rad razvojnog agenta. | [Kazalo](https://microservices.io/tags/harness%20engineering.html) · [alternativna adresa](https://microservices.io/tags/harness%20engineering) |
+| health | 4 | San, radno opterećenje i iskustvo programera. | [Kazalo](https://microservices.io/tags/health.html) · [alternativna adresa](https://microservices.io/tags/health) |
+| hexagonal architecture | 2 | Heksagonalni pogled na servis, njegovu jezgru i vanjska sučelja. | [Kazalo](https://microservices.io/tags/hexagonal%20architecture.html) · [alternativna adresa](https://microservices.io/tags/hexagonal%20architecture) |
+| idea to code | 7 | Autorovi tekstovi o razvojnom alatu i načinu rada Idea to Code. | [Kazalo](https://microservices.io/tags/idea%20to%20code.html) · [alternativna adresa](https://microservices.io/tags/idea%20to%20code) |
+| implementing commands | 2 | Naredbe koje mijenjaju poslovno stanje, uz Sagu i lokalnu kopiju podataka potrebnih naredbi. | [Kazalo](https://microservices.io/tags/implementing%20commands.html) · [alternativna adresa](https://microservices.io/tags/implementing%20commands) |
+| implementing queries | 3 | Spajanje podataka iz servisa, modeli čitanja i upiti koji uključuju provjeru ovlasti. | [Kazalo](https://microservices.io/tags/implementing%20queries.html) · [alternativna adresa](https://microservices.io/tags/implementing%20queries) |
+| infrastructure as code | 1 | Platforma isporuke i deklarativno zadavanje infrastrukture. | [Kazalo](https://microservices.io/tags/infrastructure%20as%20code.html) · [alternativna adresa](https://microservices.io/tags/infrastructure%20as%20code) |
+| inter-service communication | 12 | Protokoli, otkrivanje instanci, pristupnik i razmjena poruka preko mreže. | [Kazalo](https://microservices.io/tags/inter-service%20communication.html) · [alternativna adresa](https://microservices.io/tags/inter-service%20communication) |
+| kubernetes | 5 | Kubernetes u migraciji, razvoju i isporuci aplikacije. | [Kazalo](https://microservices.io/tags/kubernetes.html) · [alternativna adresa](https://microservices.io/tags/kubernetes) |
+| loose coupling | 12 | Neovisnost razvoja ili izvršavanja servisa i cijena njihova vezanja. | [Kazalo](https://microservices.io/tags/loose%20coupling.html) · [alternativna adresa](https://microservices.io/tags/loose%20coupling) |
+| manning publications | 4 | Knjige i praktični projekti izdavača Manning. | [Kazalo](https://microservices.io/tags/manning%20publications.html) · [alternativna adresa](https://microservices.io/tags/manning%20publications) |
+| microservice architecture | 60 | Široki pregled svrhe mikroservisa, njihovih svojstava i posljedica arhitekturnih odluka. | [Kazalo](https://microservices.io/tags/microservice%20architecture.html) · [alternativna adresa](https://microservices.io/tags/microservice%20architecture) |
+| microservice chassis | 6 | Zajednički programski okvir za tehničke funkcije servisa i njegova veza s platformom. | [Kazalo](https://microservices.io/tags/microservice%20chassis.html) · [alternativna adresa](https://microservices.io/tags/microservice%20chassis) |
+| microservice | 1 | Pojedinačni servis u arhitekturi čija je svrha brz protok promjena. | [Kazalo](https://microservices.io/tags/microservice.html) · [alternativna adresa](https://microservices.io/tags/microservice) |
+| Microservices adoption | 15 | Razlozi za uvođenje mikroservisa i iskustva pri organizacijskoj promjeni. | [Kazalo](https://microservices.io/tags/Microservices%20adoption.html) · [alternativna adresa](https://microservices.io/tags/Microservices%20adoption) |
+| microservices platforms | 14 | Zajedničke usluge koje platforma pruža pojedinim servisnim timovima. | [Kazalo](https://microservices.io/tags/microservices%20platforms.html) · [alternativna adresa](https://microservices.io/tags/microservices%20platforms) |
+| microservices rules | 20 | Autorova pravila o isporuci, dizajnu, ustroju timova i praćenju rezultata. | [Kazalo](https://microservices.io/tags/microservices%20rules.html) · [alternativna adresa](https://microservices.io/tags/microservices%20rules) |
+| microservices | 1 | Razgovor o prilagodljivosti softvera, povratnoj informaciji i arhitekturnim promjenama. | [Kazalo](https://microservices.io/tags/microservices.html) |
+| microservicesio updates | 2 | Promjene sadržaja, kazala i načina označavanja na samom portalu. | [Kazalo](https://microservices.io/tags/microservicesio%20updates.html) · [alternativna adresa](https://microservices.io/tags/microservicesio%20updates) |
+| modifiability | 1 | Mogućnost izmjene softvera koji se razvija uz generativne alate. | [Kazalo](https://microservices.io/tags/modifiability.html) · [alternativna adresa](https://microservices.io/tags/modifiability) |
+| modular monolith | 12 | Poslovni moduli unutar jedne isporučive aplikacije, njihovi API-ji, izgradnja i transakcije. | [Kazalo](https://microservices.io/tags/modular%20monolith.html) · [alternativna adresa](https://microservices.io/tags/modular%20monolith) |
+| multi-architecture docker images | 10 | Izgradnja, testiranje i objava istih Docker slika za Intel i ARM. | [Kazalo](https://microservices.io/tags/multi-architecture%20docker%20images.html) · [alternativna adresa](https://microservices.io/tags/multi-architecture%20docker%20images) |
+| observability | 11 | Zapisi, metrike, praćenje zahtjeva i rad sustava nakon isporuke. | [Kazalo](https://microservices.io/tags/observability.html) · [alternativna adresa](https://microservices.io/tags/observability) |
+| pattern language | 10 | Veze među obrascima kojima se donosi niz povezanih projektantskih odluka. | [Kazalo](https://microservices.io/tags/pattern%20language.html) · [alternativna adresa](https://microservices.io/tags/pattern%20language) |
+| pattern | 66 | Pojedinačni arhitekturni obrasci i tekstovi o njihovoj strukturi i primjeni. | [Kazalo](https://microservices.io/tags/pattern.html) · [alternativna adresa](https://microservices.io/tags/pattern) |
+| patterns | 4 | Uži skup objava o knjizi i načinu primjene obrazaca u arhitekturi i platformama. | [Kazalo](https://microservices.io/tags/patterns.html) · [alternativna adresa](https://microservices.io/tags/patterns) |
+| platform strategy | 2 | Kako uvesti platformu i kako procijeniti primjenjivost određenog pristupa. | [Kazalo](https://microservices.io/tags/platform%20strategy.html) · [alternativna adresa](https://microservices.io/tags/platform%20strategy) |
+| refactoring to microservices | 12 | Odluka o migraciji monolita, izbor funkcionalnosti i postupno izdvajanje servisa. | [Kazalo](https://microservices.io/tags/refactoring%20to%20microservices.html) · [alternativna adresa](https://microservices.io/tags/refactoring%20to%20microservices) |
+| refactoring | 1 | Automatizacija ponavljajućih preinaka koda alatom OpenRewrite. | [Kazalo](https://microservices.io/tags/refactoring.html) · [alternativna adresa](https://microservices.io/tags/refactoring) |
+| resilience | 1 | Prekidač poziva pri opetovanim pogreškama udaljenog sustava. | [Kazalo](https://microservices.io/tags/resilience.html) · [alternativna adresa](https://microservices.io/tags/resilience) |
+| runtime coupling | 4 | Zahtjevi čija dostupnost i trajanje ovise o drugom servisu tijekom izvršavanja. | [Kazalo](https://microservices.io/tags/runtime%20coupling.html) · [alternativna adresa](https://microservices.io/tags/runtime%20coupling) |
+| sagas | 11 | Lokalne transakcije, kompenzacije i načini usklađivanja sudionika jedne sage. | [Kazalo](https://microservices.io/tags/sagas.html) · [alternativna adresa](https://microservices.io/tags/sagas) |
+| scripting | 2 | Pisanje, testiranje i održavanje JBang skripti. | [Kazalo](https://microservices.io/tags/scripting.html) · [alternativna adresa](https://microservices.io/tags/scripting) |
+| security | 12 | Autentifikacija, prijenos identiteta i odluke o ovlastima kroz više servisa. | [Kazalo](https://microservices.io/tags/security.html) · [alternativna adresa](https://microservices.io/tags/security) |
+| service api | 3 | Uže javno sučelje servisa i načini razmjene poruka ili pozivanja njegovih operacija. | [Kazalo](https://microservices.io/tags/service%20api.html) · [alternativna adresa](https://microservices.io/tags/service%20api) |
+| service architecture | 2 | Definiranje odgovornosti, API-ja i suradnji u postupku Assemblage. | [Kazalo](https://microservices.io/tags/service%20architecture.html) · [alternativna adresa](https://microservices.io/tags/service%20architecture) |
+| service blueprint | 3 | Praćenje korisničkog procesa kroz sistemske operacije i poslovne entitete. | [Kazalo](https://microservices.io/tags/service%20blueprint.html) · [alternativna adresa](https://microservices.io/tags/service%20blueprint) |
+| service collaboration | 11 | Zajedničko izvršavanje jedne poslovne operacije kroz više servisa. | [Kazalo](https://microservices.io/tags/service%20collaboration.html) · [alternativna adresa](https://microservices.io/tags/service%20collaboration) |
+| service design | 17 | Oblikovanje sučelja, podataka i ponašanja pojedinog servisa. | [Kazalo](https://microservices.io/tags/service%20design.html) · [alternativna adresa](https://microservices.io/tags/service%20design) |
+| service discovery | 5 | Odabir instance za poziv te registracija i pronalaženje njezine mrežne adrese. | [Kazalo](https://microservices.io/tags/service%20discovery.html) · [alternativna adresa](https://microservices.io/tags/service%20discovery) |
+| service granularity | 4 | Procjena kada poslovnu odgovornost zadržati na okupu ili izdvojiti. | [Kazalo](https://microservices.io/tags/service%20granularity.html) · [alternativna adresa](https://microservices.io/tags/service%20granularity) |
+| service template | 4 | Predlošci za pokretanje novog servisa i njihova veza s platformom izgradnje i isporuke. | [Kazalo](https://microservices.io/tags/service%20template.html) · [alternativna adresa](https://microservices.io/tags/service%20template) |
+| socio-technical architecture | 17 | Usklađivanje strukture softvera, odgovornosti timova i procesa isporuke. | [Kazalo](https://microservices.io/tags/socio-technical%20architecture.html) · [alternativna adresa](https://microservices.io/tags/socio-technical%20architecture) |
+| software delivery metrics | 10 | Tumačenje mjera isporuke i produktivnosti u kontekstu cijelog tima. | [Kazalo](https://microservices.io/tags/software%20delivery%20metrics.html) · [alternativna adresa](https://microservices.io/tags/software%20delivery%20metrics) |
+| success triangle | 11 | Autorov model međudjelovanja organizacije, razvojnih praksi i arhitekture. | [Kazalo](https://microservices.io/tags/success%20triangle.html) · [alternativna adresa](https://microservices.io/tags/success%20triangle) |
+| survey | 1 | Poziv čitateljima da opišu iskustvo migracije s monolita. | [Kazalo](https://microservices.io/tags/survey.html) · [alternativna adresa](https://microservices.io/tags/survey) |
+| tacos | 1 | Isti osvrt o kontejnerima iz pivnice, označen i prema hrani koju autor spominje. | [Kazalo](https://microservices.io/tags/tacos.html) · [alternativna adresa](https://microservices.io/tags/tacos) |
+| team topologies | 36 | Oblikovanje autonomnih i platformskih timova i njihov odnos prema servisima. | [Kazalo](https://microservices.io/tags/team%20topologies.html) · [alternativna adresa](https://microservices.io/tags/team%20topologies) |
+| technical debt | 4 | Prepoznavanje tehničkog duga, njegov utjecaj na isporuku i opravdavanje ulaganja. | [Kazalo](https://microservices.io/tags/technical%20debt.html) · [alternativna adresa](https://microservices.io/tags/technical%20debt) |
+| testability | 3 | Svojstva koja olakšavaju brzu i izdvojenu provjeru promjena. | [Kazalo](https://microservices.io/tags/testability.html) · [alternativna adresa](https://microservices.io/tags/testability) |
+| testing | 17 | Piramida testiranja, ugovorni i komponentni testovi te njihov položaj u isporuci. | [Kazalo](https://microservices.io/tags/testing.html) · [alternativna adresa](https://microservices.io/tags/testing) |
+| transaction management | 9 | Transakcije koje prelaze granicu modula ili servisa, uključujući oba načina koordinacije saga. | [Kazalo](https://microservices.io/tags/transaction%20management.html) · [alternativna adresa](https://microservices.io/tags/transaction%20management) |
+| transactional messaging | 4 | Pouzdano povezivanje poslovnog upisa i objave poruke kroz outbox i povezane obrasce. | [Kazalo](https://microservices.io/tags/transactional%20messaging.html) · [alternativna adresa](https://microservices.io/tags/transactional%20messaging) |
+| uncertainty | 6 | Serijal o čestoj isporuci i učenju u nepredvidivim poslovnim okolnostima. | [Kazalo](https://microservices.io/tags/uncertainty.html) · [alternativna adresa](https://microservices.io/tags/uncertainty) |
+| wardley mapping | 1 | Primjena Wardleyjeve mape za odluku što razviti, a što kupiti. | [Kazalo](https://microservices.io/tags/wardley%20mapping.html) · [alternativna adresa](https://microservices.io/tags/wardley%20mapping) |
+
+## Preusmjerenja
+
+Poslužitelj vraća HTTP 301 za četiri adrese. Još četiri vraćaju HTML koji preglednik zatim preusmjerava putem oznake `meta refresh`. Odredišta su provjerena zasebno.
+
+| Vrsta | Izvorna adresa | Odredište |
+| --- | --- | --- |
+| HTML | [/patterns/cn/data/transactional-outbox.html](https://microservices.io/patterns/cn/data/transactional-outbox.html) | [/patterns/cn/data/application-events.html](https://microservices.io/patterns/cn/data/application-events.html) |
+| HTML | [/patterns/data/application-events.html](https://microservices.io/patterns/data/application-events.html) | [/patterns/data/transactional-outbox.html](https://microservices.io/patterns/data/transactional-outbox.html) |
+| HTML | [/patterns/deployment/language-specific-packaging.html](https://microservices.io/patterns/deployment/language-specific-packaging.html) | [/patterns/deployment/multiple-services-per-host.html](https://microservices.io/patterns/deployment/multiple-services-per-host.html) |
+| HTML | [/microservices/news/2014/03/30/whats-new.html](https://microservices.io/microservices/news/2014/03/30/whats-new.html) | [/microservices/news/2014/03/31/whats-new.html](https://microservices.io/microservices/news/2014/03/31/whats-new.html) |
+| HTTP 301 | [/patterns](https://microservices.io/patterns) | [/patterns/](https://microservices.io/patterns/) |
+| HTTP 301 | [/presentations](https://microservices.io/presentations) | [/presentations/](https://microservices.io/presentations/) |
+| HTTP 301 | [/refactoring](https://microservices.io/refactoring) | [/refactoring/](https://microservices.io/refactoring/) |
+| HTTP 301 | [/testing](https://microservices.io/testing) | [/testing/](https://microservices.io/testing/) |
+
+## Nedostupne poveznice
+
+Ovih 12 putanja vratilo je HTTP 404. U zadnjem je stupcu ispravna adresa istog pojma gdje se može utvrditi, odnosno srodno polazište kada izvorni tekst nema potvrđenu zamjenu.
+
+| Neispravna adresa | Gdje je pronađena | Ispravak ili srodno polazište |
+| --- | --- | --- |
+| [/articles/applying.html](https://microservices.io/articles/applying.html) | [How to apply the pattern language](https://microservices.io/microservices/news/ddd/2017/02/12/how-to-apply-the-pattern-language.html) | [Srodno kazalo obrazaca](https://microservices.io/patterns/) |
+| [/articles/dark-energy-dark-matter/dark-energy/fast-deployment-pipeline/](https://microservices.io/articles/dark-energy-dark-matter/dark-energy/fast-deployment-pipeline/) | [How modular can your monolith go? Part 4 - physical design principles for faster builds](https://microservices.io/post/architecture/2023/09/12/how-modular-can-your-monolith-go-part-4-physical-design.html) | [Fast deployment pipeline](https://microservices.io/articles/dark-energy-dark-matter/dark-energy/fast-deployment-pipeline.html) |
+| [/articles/whoisusingmicroservices.html](https://microservices.io/articles/whoisusingmicroservices.html) | [Microservice Architecture pattern](https://microservices.io/patterns/cn/microservices.html) | [Srodan opis arhitekture](https://microservices.io/patterns/microservices.html) |
+| [/microservices.io/book](https://microservices.io/microservices.io/book) | [What's a service - part 1?](https://microservices.io/post/microservices/general/2019/02/16/whats-a-service-part-1.html) | [Stranica knjige](https://microservices.io/book.html) |
+| [/patterns/Microservices.html](https://microservices.io/patterns/Microservices.html) | [Service Component Test](https://microservices.io/patterns/testing/service-component-test.html) | [Microservice Architecture](https://microservices.io/patterns/microservices.html) |
+| [/patterns/deployment/observability/distributed-tracing.html](https://microservices.io/patterns/deployment/observability/distributed-tracing.html) | [Service mesh](https://microservices.io/patterns/deployment/service-mesh.html) | [Distributed Tracing](https://microservices.io/patterns/observability/distributed-tracing.html) |
+| [/patterns/multiple-services-per-host.html](https://microservices.io/patterns/multiple-services-per-host.html) | [Service mesh](https://microservices.io/patterns/deployment/service-mesh.html) | [Multiple service instances per host](https://microservices.io/patterns/deployment/multiple-services-per-host.html) |
+| [/patterns/testing/consumer-side-constract-test.html](https://microservices.io/patterns/testing/consumer-side-constract-test.html) | [A pattern language for microservices](https://microservices.io/patterns/) | [Consumer-side contract test](https://microservices.io/patterns/testing/consumer-side-contract-test.html) |
+| [/post/antipatterns/2019/07/09/developing-sagas-part-1.html](https://microservices.io/post/antipatterns/2019/07/09/developing-sagas-part-1.html) | [New saga article - implementing orchestration-based sagas](https://microservices.io/microservices/2019/12/02/sagas-part-4.html) | [Prvi dio serijala o sagama](https://microservices.io/post/microservices/2019/07/09/developing-sagas-part-1.html) |
+| [/post/architecture/2024/11/24/Flagger](https://microservices.io/post/architecture/2024/11/24/Flagger) | [My new LiveProject Series: Deploying Services with Kubernetes](https://microservices.io/post/architecture/2024/11/24/manning-live-project-deploy-services-kubernetes.html) | Radionica već navodi kontekst alata Flagger |
+| [/security/access-token.html](https://microservices.io/security/access-token.html) | [Microservice chassis](https://microservices.io/patterns/microservice-chassis.html) | [Access token](https://microservices.io/patterns/security/access-token.html) |
+| [/tags/microservices adoption](https://microservices.io/tags/microservices%20adoption) | [About microservices.io](https://microservices.io/about.html) | [Oznaka s velikim početnim slovom](https://microservices.io/tags/Microservices%20adoption.html) |
+
+## Tehnički zapis
+
+Tehnička datoteka za potvrdu vlasništva nad domenom u Googleu. [Googleova potvrda vlasništva](https://microservices.io/googleeab95cae0c81bc62.html).

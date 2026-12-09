@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="610" viewBox="0 0 1440 610" role="img" aria-labelledby="title description">
+  <title id="title">FIPU Webshop · API Gateway kroz NGINX</title>
+  <desc id="description">Preglednik koristi jednu lokalnu adresu na portu 8000. NGINX prosljeđuje HTTP zahtjeve prema Katalogu, Naručivanju i Plaćanju, a WebSocket praćenje prema Plaćanju. Naručivanje izravno poziva Katalog preko HTTP-a i Plaćanje preko gRPC-a.</desc>
+  <defs>
+    <marker id="strelica" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="m2 2 8 5-8 5" fill="none" stroke="#334155" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="strelica-grpc" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="m2 2 8 5-8 5" fill="none" stroke="#6d28d9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1440" height="610" fill="#fff"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#172334" text-anchor="middle">
+    <text x="720" y="52" font-size="35">FIPU Webshop · API Gateway kroz NGINX</text>
+
+    <rect x="537" y="83" width="366" height="56" rx="15" fill="#64748b"/>
+    <text x="720" y="119" font-size="25" fill="#fff">Klijent</text>
+
+    <rect x="537" y="208" width="366" height="79" rx="16" fill="#e1f4f1" stroke="#0d9488" stroke-width="2.7"/>
+    <text x="720" y="242" font-size="25">NGINX · API Gateway</text>
+    <text x="720" y="269" font-size="20">127.0.0.1:8000</text>
+
+    <g fill="#f4f6f8" stroke="#64748b" stroke-width="2.7">
+      <rect x="37" y="421" width="316" height="151" rx="16"/>
+      <rect x="562" y="421" width="316" height="151" rx="16"/>
+      <rect x="1087" y="421" width="316" height="151" rx="16"/>
+    </g>
+    <g font-size="23">
+      <text x="195" y="455">Katalog</text>
+      <text x="720" y="455">Naručivanje</text>
+      <text x="1245" y="455">Plaćanje</text>
+    </g>
+    <g fill="#0d9488">
+      <rect x="60" y="472" width="270" height="76" rx="15"/>
+      <rect x="585" y="472" width="270" height="76" rx="15"/>
+      <rect x="1110" y="472" width="270" height="76" rx="15"/>
+    </g>
+    <g font-size="21" fill="#fff">
+      <text x="195" y="501">Web poslužitelj</text>
+      <text x="720" y="501">Web poslužitelj</text>
+      <text x="1245" y="501">Web i gRPC poslužitelj</text>
+    </g>
+    <g font-size="19" fill="#fff">
+      <text x="195" y="528">127.0.0.1:8080</text>
+      <text x="720" y="528">127.0.0.1:8081</text>
+      <text x="1245" y="528">portovi 8082 i 50051</text>
+    </g>
+
+    <g fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#strelica)">
+      <path d="M720 140V207"/>
+      <path d="M615 288V325H195V420"/>
+      <path d="M720 288V420"/>
+      <path d="M825 288V325H1245V420"/>
+      <path d="M584 510H331"/>
+    </g>
+    <path d="M856 510H1109" fill="none" stroke="#6d28d9" stroke-width="3" marker-end="url(#strelica-grpc)"/>
+
+    <g font-size="18">
+      <text x="833" y="177">HTTP i WebSocket</text>
+      <text x="330" y="370">HTTP /proizvodi/*</text>
+      <text x="821" y="370">HTTP / i /narudzbe</text>
+      <text x="1118" y="364">HTTP /placanja/*</text>
+      <text x="1118" y="390">WebSocket /ws/placanja/*</text>
+      <text x="457" y="494">HTTP · GET /proizvodi/7</text>
+      <text x="983" y="494" fill="#5b21b6">gRPC · KreirajPlacanje</text>
+    </g>
+  </g>
+</svg>

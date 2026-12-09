@@ -23,10 +23,18 @@ assert.doesNotMatch(html, /```/);
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ javaScriptEnabled: false });
-  await page.setContent('<a href="#vježba-">Vježba 🍕</a><h2 id="vježba-pizza">Vježba 🍕</h2><details><summary>Primjer</summary>Rješenje</details>');
-  await page.evaluate(prepareDocument);
-  assert.equal(await page.locator('a').getAttribute('href'), '#vježba-pizza');
+  await page.setContent(`
+    <base href="https://course.invalid/RS5%20-%20Primjeri/">
+    <a href="#vježba-">Vježba 🍕</a><h2 id="vježba-pizza">Vježba 🍕</h2>
+    <details><summary>Primjer</summary>Rješenje</details>
+    <a href="examples/2.3.1">Mapa</a><a href="examples/2.3.1/http_rute.py">Kod</a>
+  `);
+  await page.evaluate(prepareDocument, ['RS5 - Primjeri/examples/2.3.1/http_rute.py']);
+  assert.equal(await page.locator('a[href^="#"]').getAttribute('href'), '#vježba-pizza');
   assert.equal(await page.locator('details').getAttribute('open'), '');
+  const repo = 'https://github.com/lukablaskovic/FIPU-RS';
+  assert.equal(await page.getByText('Mapa').getAttribute('href'), `${repo}/tree/main/RS5%20-%20Primjeri/examples/2.3.1`);
+  assert.equal(await page.getByText('Kod').getAttribute('href'), `${repo}/blob/main/RS5%20-%20Primjeri/examples/2.3.1/http_rute.py`);
 } finally {
   await browser.close();
 }

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="588" viewBox="0 0 1160 588" role="img" aria-labelledby="title desc">
+  <title id="title">FIPU Webshop – dohvat cijene tipkovnice</title>
+  <desc id="desc">Kod jake povezanosti NaručivanjeServis izravno čita tablicu proizvodi u katalog.db. U webshopu iz vježbe šalje GET /proizvodi/7 servisu KatalogServis, koji sam čita bazu i vraća cijenu u polju cijena_eur.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="m2 2 8 5-8 5" fill="none" stroke="#334155" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <g id="services">
+      <rect x="64" y="108" width="420" height="56" rx="14" fill="#2563eb"/>
+      <text x="274" y="144" text-anchor="middle" fill="white" font-size="25">NaručivanjeServis</text>
+      <rect x="20" y="254" width="508" height="207" rx="18" fill="#f4f6f8" stroke="#64748b" stroke-width="2.7"/>
+      <text x="504" y="288" text-anchor="end" font-size="23">KatalogServis</text>
+      <rect x="64" y="390" width="420" height="50" rx="14" fill="#e1f4f1" stroke="#0d9488" stroke-width="2.7" stroke-dasharray="7 5"/>
+      <path transform="translate(88 403)" fill="#334155" d="M0 6a15 6 0 1 0 30 0a15 6 0 1 0 -30 0ZM0 10c6 6 24 6 30 0v5c0 8-30 8-30 0ZM0 19c6 6 24 6 30 0v6c0 8-30 8-30 0Z"/>
+      <text x="274" y="423" text-anchor="middle" font-size="22">katalog.db</text>
+    </g>
+  </defs>
+  <rect width="1160" height="588" fill="white"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#172334">
+    <text x="580" y="39" text-anchor="middle" font-size="32">Kako NaručivanjeServis dohvaća cijenu tipkovnice?</text>
+    <path d="M580 64V565" stroke="#d7dee5" stroke-width="2"/>
+    <g transform="translate(14 28)">
+      <text x="274" y="56" text-anchor="middle" font-size="26" font-weight="bold">Jaka povezanost</text>
+      <text x="274" y="83" text-anchor="middle" font-size="21" font-style="italic">Tight coupling</text>
+      <use href="#services"/>
+      <path d="M110 164V386" fill="none" stroke="#334155" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+      <text x="133" y="216" font-size="22">Izravan SQL upit</text>
+      <text x="133" y="332" font-family="monospace" font-size="19">SELECT cijena_eur</text>
+      <text x="133" y="357" font-family="monospace" font-size="19">FROM proizvodi WHERE id = 7</text>
+      <text x="274" y="495" text-anchor="middle" font-size="21">Klijent mora poznavati tablicu i stupac.</text>
+      <text x="274" y="531" text-anchor="middle" font-size="25" font-weight="bold" fill="#b91c1c">Nepoželjno</text>
+    </g>
+    <g transform="translate(598 28)">
+      <text x="274" y="56" text-anchor="middle" font-size="26" font-weight="bold">Slaba povezanost</text>
+      <text x="274" y="83" text-anchor="middle" font-size="21" font-style="italic">Loose coupling</text>
+      <use href="#services"/>
+      <path d="M110 164V307" fill="none" stroke="#334155" stroke-width="3" marker-end="url(#arrow)"/>
+      <text x="133" y="206" font-size="22">HTTP GET ili gRPC</text>
+      <text x="133" y="234" font-family="monospace" font-size="19">GET /proizvodi/7</text>
+      <rect x="64" y="310" width="420" height="45" rx="13" fill="#0d9488"/>
+      <text x="274" y="340" text-anchor="middle" fill="white" font-size="22">Javni API kataloga</text>
+      <path d="M110 355V386" fill="none" stroke="#334155" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+      <text x="274" y="495" text-anchor="middle" font-size="21">Klijent čita polje cijena_eur iz odgovora.</text>
+      <text x="274" y="531" text-anchor="middle" font-size="25" font-weight="bold" fill="#15803d">Poželjno</text>
+    </g>
+  </g>
+</svg>
