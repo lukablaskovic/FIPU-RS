@@ -13,3 +13,13 @@ async def websocket_client():
                 print(f'Veza zatvorena s greškom {ws.exception()}')
 
 asyncio.run(websocket_client())
+
+# Kako pokrenuti?
+
+# Terminal 1
+# cd "RS5 - Mikroservisna arhitektura/examples/5.2.1"
+# python3 websocket_posluzitelj.py
+
+# Terminal 2 (dok poslužitelj radi)
+# cd "RS5 - Mikroservisna arhitektura/examples/5.2.2"
+# python3 websocket_klijent.py

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="610" viewBox="0 0 1440 610" role="img" aria-labelledby="title description">
   <title id="title">FIPU Webshop · API Gateway kroz NGINX</title>
-  <desc id="description">Preglednik koristi jednu lokalnu adresu na portu 8000. NGINX prosljeđuje HTTP zahtjeve prema Katalogu, Naručivanju i Plaćanju, a WebSocket praćenje prema Plaćanju. Naručivanje izravno poziva Katalog preko HTTP-a i Plaćanje preko gRPC-a.</desc>
+  <desc id="description">Preglednik koristi jednu lokalnu adresu na portu 8000. NGINX prosljeđuje HTTP zahtjeve prema servisima KatalogServis, NaručivanjeServis i PlaćanjeServis, a WebSocket praćenje prema servisu PlaćanjeServis. NaručivanjeServis izravno poziva KatalogServis preko HTTP-a i PlaćanjeServis preko gRPC-a.</desc>
   <defs>
     <marker id="strelica" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
       <path d="m2 2 8 5-8 5" fill="none" stroke="#334155" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -25,10 +25,10 @@
       <rect x="562" y="421" width="316" height="151" rx="16"/>
       <rect x="1087" y="421" width="316" height="151" rx="16"/>
     </g>
-    <g font-size="23">
-      <text x="195" y="455">Katalog</text>
-      <text x="720" y="455">Naručivanje</text>
-      <text x="1245" y="455">Plaćanje</text>
+    <g font-size="23" font-style="italic">
+      <text x="195" y="455">KatalogServis</text>
+      <text x="720" y="455">NaručivanjeServis</text>
+      <text x="1245" y="455">PlaćanjeServis</text>
     </g>
     <g fill="#0d9488">
       <rect x="60" y="472" width="270" height="76" rx="15"/>
@@ -41,9 +41,9 @@
       <text x="1245" y="501">Web i gRPC poslužitelj</text>
     </g>
     <g font-size="19" fill="#fff">
-      <text x="195" y="528">127.0.0.1:8080</text>
-      <text x="720" y="528">127.0.0.1:8081</text>
-      <text x="1245" y="528">portovi 8082 i 50051</text>
+      <text x="195" y="528">127.0.0.1:8280</text>
+      <text x="720" y="528">127.0.0.1:8281</text>
+      <text x="1245" y="528">portovi 8282 i 50051</text>
     </g>
 
     <g fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#strelica)">
@@ -57,8 +57,8 @@
 
     <g font-size="18">
       <text x="833" y="177">HTTP i WebSocket</text>
-      <text x="330" y="370">HTTP /proizvodi/*</text>
-      <text x="821" y="370">HTTP / i /narudzbe</text>
+      <text x="330" y="370">HTTP /proizvodi…</text>
+      <text x="821" y="370">HTTP /narudzbe</text>
       <text x="1118" y="364">HTTP /placanja/*</text>
       <text x="1118" y="390">WebSocket /ws/placanja/*</text>
       <text x="457" y="494">HTTP · GET /proizvodi/7</text>

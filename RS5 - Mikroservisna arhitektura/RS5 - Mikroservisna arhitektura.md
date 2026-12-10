@@ -55,23 +55,23 @@
   - [4.1 Tri servisa, tri lokalne baze](#41-tri-servisa-tri-lokalne-baze)
     - [4.1.1 SQLite – instalacija i izrada baze](#411-sqlite--instalacija-i-izrada-baze)
       - [DB Browser for SQLite](#db-browser-for-sqlite)
+    - [4.1.2 Sinkrona obrada zahtjeva](#412-sinkrona-obrada-zahtjeva)
   - [4.2 Koncepti: Slaba povezanost i samostalnost servisa](#42-koncepti-slaba-povezanost-i-samostalnost-servisa)
       - [Primjer – narudžba u aplikaciji za dostavu hrane](#primjer--narudžba-u-aplikaciji-za-dostavu-hrane)
       - [Zapamtite sljedeće pojmove kod mikroservisa:](#zapamtite-sljedeće-pojmove-kod-mikroservisa)
-  - [4.3 Pokretanje i demonstracija](#43-pokretanje-i-demonstracija)
-  - [4.4 Zadatak – nacrtajte proizvoljnu mikroservisnu arhitekturu](#44-zadatak--nacrtajte-proizvoljnu-mikroservisnu-arhitekturu)
+    - [4.2.1 Asinkrona obrada zahtjeva u webshopu](#421-asinkrona-obrada-zahtjeva-u-webshopu)
+  - [4.3 Zadatak – nacrtajte proizvoljnu mikroservisnu arhitekturu](#43-zadatak--nacrtajte-proizvoljnu-mikroservisnu-arhitekturu)
 - [5. Različiti protokoli u mikroservisnoj arhitekturi](#5-različiti-protokoli-u-mikroservisnoj-arhitekturi)
   - [5.1 HTTP(S)](#51-https)
   - [5.2 WebSockets](#52-websockets)
     - [5.2.1 WebSocket poslužitelj](#521-websocket-poslužitelj)
     - [5.2.2 WebSocket klijent](#522-websocket-klijent)
-  - [5.3 gRPC](#53-grpc)
-  - [5.4 FIPU Webshop - nadogradnja sa WebSockets](#54-fipu-webshop---nadogradnja-sa-websockets)
-  - [5.5 FIPU Webshop - nadogradnja sa gRPC](#55-fipu-webshop---nadogradnja-sa-grpc)
-      - [Upute za pokretanje](#upute-za-pokretanje)
-- [6. API Gateway kroz NGINX](#6-api-gateway-kroz-nginx)
-  - [6.1 Usmjeravanje zahtjeva](#61-usmjeravanje-zahtjeva)
-      - [Upute za pokretanje NGINX-a](#upute-za-pokretanje-nginx-a)
+  - [5.3 API gateway](#53-api-gateway)
+  - [5.4 FIPU Webshop – WebSocket, gRPC i API gateway](#54-fipu-webshop--websocket-grpc-i-api-gateway)
+    - [5.4.1 gRPC ugovor](#541-grpc-ugovor)
+    - [5.4.2 Tijek jedne kupnje](#542-tijek-jedne-kupnje)
+    - [5.4.3 Pokretanje i demonstracija](#543-pokretanje-i-demonstracija)
+  - [5.5 Usporedba HTTP-a, WebSocketa i gRPC-a](#55-usporedba-http-a-websocketa-i-grpc-a)
 
 <div class="page-break"></div>
 
@@ -1010,7 +1010,7 @@ SELECT naziv, cijena_eur FROM proizvodi WHERE id = 7;
 
 Rezultat je `Tipkovnica|40`. Naredbom `.tables` provjerite popis tablica, a naredbom `.quit` izađite iz alata. [Dokumentacija SQLite CLI-ja](https://www.sqlite.org/cli.html)
 
-U [`katalog_servis.py`](examples/4.0/katalog_servis/katalog_servis.py) pogledajte kako funkcija `dohvati_proizvod()` čita proizvod iz iste baze. Znak `?` označava mjesto za identifikator proizvoda, a `fetchone()` vraća jedan redak ili `None` ako proizvod nije pronađen.
+U [`business.py` servisa Katalog](examples/4.0/katalog_servis/business.py) pogledajte kako funkcija `dohvati_proizvod()` čita proizvod iz iste baze. Znak `?` označava mjesto za identifikator proizvoda, a `fetchone()` vraća jedan redak ili `None` ako proizvod nije pronađen.
 
 Za programsku izradu baza svih triju servisa otvorite mapu [`examples/4.0`](examples/4.0) i pokrenite sljedeću naredbu. Skripta `izradi_baze.py` za svaku bazu izvršava odgovarajuću SQL datoteku i ispisuje punu putanju do baze.
 
@@ -1041,6 +1041,51 @@ Otvorite DB Browser i u izborniku `File` odaberite `Open Database`. U mapi [`exa
 
 > Slika 16. Pregled tablice `proizvodi` u alatu DB Browser for SQLite.
 
+Provjerite jesu li uspješno izrađene i preostale SQL baze.
+
+### 4.1.2 Sinkrona obrada zahtjeva
+
+Webshop iz mape [`examples/4.0`](examples/4.0) koristi **sinkronu obradu zahtjeva**. Klijentov zahtjev `POST /narudzbe` ostaje otvoren dok _NaručivanjeServis_ prvo čeka odgovor Kataloga, a zatim odgovor Plaćanja.
+
+**Pokretanje i demonstracija**
+
+U [`narucivanje_servis.py`](examples/4.0/narucivanje_servis/narucivanje_servis.py) otvorite funkciju `kreiraj_narudzbu()`. Nakon spremanja narudžbe, `sesija.post()` šalje njezin identifikator i iznos servisu Plaćanje na rutu `/placanja`. Svaki servis u svojoj datoteci `business.py` radi s vlastitom bazom.
+
+Otvorite mapu [`examples/4.0`](examples/4.0) u tri terminala. U svakom pokrenite po jedan servis:
+
+```bash
+# Terminal 1
+python3 katalog_servis/katalog_servis.py
+
+# Terminal 2
+python3 placanje_servis/placanje_servis.py
+
+# Terminal 3
+python3 narucivanje_servis/narucivanje_servis.py
+```
+
+Za demonstraciju otvorite [FIPU-webshop](examples/4.0/react_client) u četvrtom terminalu. Iz mape `examples/4.0` pokrenite:
+
+```bash
+cd react_client
+npm ci
+npm run dev
+```
+
+**Pokretanje s Makefileom**
+
+Aktivirajte Python okruženje s instaliranim `aiohttp`. Iz mape `examples/4.0` jednom pokrenite `npm --prefix react_client ci` za pripremu klijenta. Zatim naredbom `make all` u jednom terminalu pokrenite sva tri servisa i klijent. Ako je potreban port zauzet, naredba ispiše njegov broj i prekine pokretanje. Za gašenje pritisnite `Ctrl+C`.
+
+Za pokretanje u zasebnim terminalima iz iste mape koristite `make katalog`, `make narucivanje`, `make placanje` i `make client`. Za izradu svih baza pokrenite `make databases`.
+
+Otvorite adresu koju Vite ispiše u terminalu. Klijent dohvaća sve proizvode iz Kataloga pozivom `GET /proizvodi`. Odaberite proizvod i količinu i kliknite **Naruči**. Naručivanje sprema narudžbu, a klijent s dobivenim identifikatorom provjerava status u servisu Plaćanje. Na stranici **Mikroservisi** pratite putanje i HTTP statuse zahtjeva koje je poslao preglednik.
+
+<p align="center">
+  <img src="CleanShot 2026-12-10 at 13.08.08.png" alt="FIPU Webshop s katalogom proizvoda, plaćenom narudžbom i popisom HTTP poziva">
+</p>
+
+> Slika 17. FIPU Webshop prikazuje katalog proizvoda, potvrdu plaćene narudžbe te putanje i statuse HTTP poziva.
+
 ## 4.2 Koncepti: Slaba povezanost i samostalnost servisa
 
 Slaba povezanost (engl. _loose coupling_) i samostalnost servisa (engl. _self-contained service_) dva su ključna koncepta u arhitekturi mikroservisa.
@@ -1053,7 +1098,7 @@ Slaba povezanost (engl. _loose coupling_) i samostalnost servisa (engl. _self-co
   <img src="screenshots/webshop-slaba-povezanost.svg" alt="Dohvat cijene tipkovnice izravnim SQL upitom (jaka povezanost) i pozivom javnog API-ja kataloga (slaba povezanost).">
 </p>
 
-> Slika 17. Dohvat cijene tipkovnice izravnim SQL upitom (jaka povezanost) i pozivom javnog API-ja kataloga (slaba povezanost).
+> Slika 18. Dohvat cijene tipkovnice izravnim SQL upitom (jaka povezanost) i pozivom javnog API-ja kataloga (slaba povezanost).
 
 ---
 
@@ -1090,23 +1135,23 @@ Klijent šalje `POST /orders` i očekuje odgovor, primjerice, unutar 600 ms. U i
   <img src="screenshots/dostava-hrane-sinkrona-obrada.png" alt="Sinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent čeka dok servis za narudžbe prikupi odgovore ostalih servisa.">
 </p>
 
-> Slika 18. Sinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent čeka dok servis za narudžbe prikupi odgovore ostalih servisa.
+> Slika 19. Sinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent čeka dok servis za narudžbe prikupi odgovore ostalih servisa.
 
 **2. Asinkrona obrada.** Servis za narudžbe provjeri stavke i izračuna cijenu iz lokalne kopije jelovnika (CQRS). Spremi narudžbu u stanju `PENDING` i vrati klijentu njezin identifikator. Time je primitak potvrđen i HTTP zahtjev završen. Provjera kupca, priprema naloga za kuhinju i autorizacija plaćanja nastavljaju se razmjenom poruka. Klijent naknadno pozivom `GET /orders/{orderId}` provjerava je li narudžba još u obradi, odobrena ili odbijena.
 
 **Saga obrazac** povezuje te korake u jedan poslovni postupak. Svaki servis svoju promjenu potvrđuje zasebnom transakcijom u vlastitoj bazi. Ako kasniji korak ne uspije zbog poslovnog pravila, **kompenzacijska transakcija** ([engl. Compensating transaction](https://en.wikipedia.org/wiki/Compensating_transaction)) poništava poslovni učinak ranijeg koraka.
 
-- Primjerice, ako je kuhinja već otvorila nalog za pripremu jela, a plaćanje je potom odbijeno, ne . Pročitajte više [ovdje](https://microservices.io/patterns/data/saga.html).
+- Primjerice, ako je kuhinja već otvorila nalog za pripremu jela, a plaćanje je potom odbijeno, kuhinja kompenzacijskom transakcijom otkazuje nalog. [Saga obrazac](https://microservices.io/patterns/data/saga.html)
 
 <p align="center">
   <img src="screenshots/dostava-hrane-asinkrona-obrada.png" alt="Asinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent dobiva potvrdu primitka, a servisi nastavljaju obradu razmjenom poruka.">
 </p>
 
-> Slika 19. Asinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent dobiva potvrdu primitka, a servisi nastavljaju obradu razmjenom poruka.
+> Slika 20. Asinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent dobiva potvrdu primitka, a servisi nastavljaju obradu razmjenom poruka.
 
 Glavna je razlika u tome **što klijent zna kada primi odgovor na `POST /orders`**. Na slici 17 zna ishod obrade narudžbe. Na slici 18 zna da je narudžba zaprimljena, a ishod saznaje naknadno.
 
-| Pitanje                          | Slika 18 – sinkrona obrada                                                                                                                                               | Slika 19 – asinkrona obrada                                                                                                                                                                                                                  |
+| Pitanje                          | Slika 19 – sinkrona obrada                                                                                                                                               | Slika 20 – asinkrona obrada                                                                                                                                                                                                                  |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Kada klijent dobiva odgovor?** | Nakon što servis za narudžbe prikupi odgovore ostalih servisa. Do tada klijent čeka.                                                                                     | Nakon što servis zabilježi narudžbu u stanju `PENDING` i pokrene obradu. Klijent dobiva ID narudžbe već dok se kupac još provjerava.                                                                                                         |
 | **Kako servisi surađuju?**       | Servis za narudžbe pozove servis kupaca. Rezultat provjere dobije u odgovoru na taj poziv pa zatim pozove kuhinju. Kupčev izvorni zahtjev ostaje otvoren tijekom obrade. | Servis za narudžbe pošalje naredbu `validateConsumer` i kupcu vrati broj narudžbe. Rezultat provjere stigne naknadno kao zasebna poruka (`reply message`). Primitak te poruke pokreće sljedeći korak: slanje naredbe `createTicket` kuhinji. |
@@ -1129,15 +1174,15 @@ U oba primjera provjera kupca prethodi otvaranju naloga u kuhinji. **Asinkrona o
   <img src="screenshots/usporedba-2pc-i-sage.png" alt="Usporedba dvofazne potvrde (2PC) i sage. Strelice u donjem dijelu prikazuju poruke koje povezuju lokalne transakcije.">
 </p>
 
-> Slika 20. Usporedba dvofazne potvrde (2PC) i sage. Strelice u donjem dijelu prikazuju poruke koje povezuju lokalne transakcije.
+> Slika 21. Usporedba dvofazne potvrde (2PC) i sage. Strelice u donjem dijelu prikazuju poruke koje povezuju lokalne transakcije.
 
-**3. Opći obrazac.** Slika 21 prikazuje samostalan servis (_Self-Contained Service_) i dvije vrste suradnje s drugim servisima. Strelice lijevo prikazuju HTTP zahtjev klijenta i odgovor servisa. Za obradu zahtjeva servis može izvršiti logiku u vlastitom modulu (_Embedded Module_) i pročitati lokalno dostupne podatke. Tako klijentu može odgovoriti bez čekanja na drugi servis.
+**3. Opći obrazac.** Slika 22 prikazuje samostalan servis (_Self-Contained Service_) i dvije vrste suradnje s drugim servisima. Strelice lijevo prikazuju HTTP zahtjev klijenta i odgovor servisa. Za obradu zahtjeva servis može izvršiti logiku u vlastitom modulu (_Embedded Module_) i pročitati lokalno dostupne podatke. Tako klijentu može odgovoriti bez čekanja na drugi servis.
 
 **Saga participant Service** (gore desno) označava servis koji sudjeluje u sagi.
 
 - Jedan korak sage je **radnja koju jedan servis obavi i potvrdi u svojoj bazi jednom lokalnom transakcijom**. Kanalom za poruke (_Message channel_) servis može primiti naredbu za tu radnju i javiti njezin ishod.
 
-- Broj koraka ovisi o poslovnom postupku. Slika 21 prikazuje način komunikacije sa sudionikom, a ukupan broj koraka pojedine sage vidi se tek kad opišemo cijeli postupak.
+- Broj koraka ovisi o poslovnom postupku. Slika 22 prikazuje način komunikacije sa sudionikom, a ukupan broj koraka pojedine sage vidi se tek kad opišemo cijeli postupak.
 
 **CQRS data owner Service** (dolje desno) označava servis odgovoran za izvorne podatke. Cilindar ispod njega prikazuje njegovu bazu. Kada promijeni podatak, servis može objaviti događaj o promjeni putem kanala za događaje (_Event channel_).
 
@@ -1157,7 +1202,7 @@ U ovom primjeru dva servisa obavljaju tri koraka jer servis za narudžbe sudjelu
   <img src="screenshots/samostalan-servis.png" alt="Samostalan servis odgovara na zahtjev klijenta bez čekanja na odgovor drugog servisa.">
 </p>
 
-> Slika 21. Samostalan (engl. Self-Contained Service) servis odgovara na zahtjev klijenta bez čekanja na odgovor drugog servisa koristeći lokalno dostupne podatke. Ako je potrebno, može sudjelovati u sagi ili održavati lokalnu kopiju podataka iz drugog servisa.
+> Slika 22. Samostalan (engl. Self-Contained Service) servis odgovara na zahtjev klijenta bez čekanja na odgovor drugog servisa koristeći lokalno dostupne podatke. Ako je potrebno, može sudjelovati u sagi ili održavati lokalnu kopiju podataka iz drugog servisa.
 
 #### Zapamtite sljedeće pojmove kod mikroservisa:
 
@@ -1169,32 +1214,58 @@ U ovom primjeru dva servisa obavljaju tri koraka jer servis za narudžbe sudjelu
 - **Kanal za poruke** (engl. _message channel_) služi za prijenos poruka između servisa. Pošiljatelj šalje poruku na kanal, a primatelj je preuzima i obrađuje. Primjerice, _NaručivanjeServis_ mogao bi na kanal za naplatu poslati **naredbu** „Naplati 80 € za narudžbu 42”. Time od servisa _PlaćanjeServis_ traži da izvrši određenu radnju.
 - **Kanal za događaje** (engl. _event channel_) vrsta je kanala za poruke kojim servis objavljuje što se već dogodilo. Nakon uspješne naplate _PlaćanjeServis_ mogao bi objaviti **događaj** „Plaćanje za narudžbu 42 potvrđeno je”. Svaki pretplaćeni servis može reagirati prema svojim potrebama. Primjerice, _NaručivanjeServis_ na temelju tog događaja ažurira status narudžbe.
 
-## 4.3 Pokretanje i demonstracija
+### 4.2.1 Asinkrona obrada zahtjeva u webshopu
 
-Otvorite mapu [`examples/4.0`](examples/4.0) u tri terminala. U svakom pokrenite po jedan servis:
+U mapi [`examples/4.2`](examples/4.2) pokrećemo isti webshop s asinkronom obradom narudžbi. `POST /narudzbe` vraća **`202 Accepted`**, identifikator i stanje `PENDING`. Klijent naknadno prati ishod preko `GET /narudzbe/{id}`.
+
+**CQRS replika.** _KatalogServis_ mijenja cijenu u tablici `proizvodi` i u istoj transakciji upisuje događaj u `dogadaji_cijena`. _NaručivanjeServis_ preuzima događaje po redu i ažurira tablicu [`cqrs_replica_cijena`](examples/4.2/narucivanje_servis/izradi_narudzbe_bazu.sql) u svojoj bazi. Iz replike čita cijene za prikaz i izračun iznosa. Nakon promjene cijene replika može kratko vraćati prethodnu vrijednost. Već spremljene narudžbe zadržavaju cijenu po kojoj su zaprimljene.
+
+**Saga.** _NaručivanjeServis_ u jednoj transakciji sprema narudžbu i naredbu u `nalozi_za_placanje`. _PlaćanjeServis_ naknadno preuzima naredbu i sprema ishod u svoju bazu. _NaručivanjeServis_ preuzima ishod i zaključuje narudžbu kao `POTVRDENA` ili `ODBIJENA`. Kod odbijanja kompenzacijski korak zatvara zaprimljenu narudžbu i ostavlja zapis o ishodu.
+
+Poruke se u ovom primjeru čuvaju u SQLite bazama servisa koji ih stvaraju, a drugi servisi ih periodički preuzimaju HTTP-om u pozadini. Kad se servis ponovno pokrene, nastavlja od posljednje obrađene poruke. Jedinstveni broj narudžbe u bazi Plaćanja sprječava dvostruku naplatu iste narudžbe.
+
+**Pokretanje i demonstracija**
+
+Otvorite mapu [`examples/4.2`](examples/4.2) u više terminala i aktivirajte Python okruženje s instaliranim `aiohttp`. Servisi pri pokretanju stvaraju svoje baze.
 
 ```bash
 # Terminal 1
-python3 katalog_servis/katalog_servis.py
+cd katalog_servis
+python3 katalog_servis.py
 
 # Terminal 2
-python3 placanje_servis/placanje_servis.py
+cd narucivanje_servis
+python3 narucivanje_servis.py
 
-# Terminal 3
-python3 narucivanje_servis/narucivanje_servis.py
-```
+# Terminal 3 (pokrenite nakon prve probne narudžbe)
+cd placanje_servis
+python3 placanje_servis.py
 
-Za demonstraciju otvorite [FIPU-webshop](examples/4.0/react_client) u četvrtom terminalu. Iz mape `examples/4.0` pokrenite:
-
-```bash
+# Terminal 4
 cd react_client
 npm ci
 npm run dev
 ```
 
-Otvorite adresu koju Vite ispiše u terminalu. Klijent dohvaća sve proizvode iz Kataloga pozivom `GET /proizvodi`. Odaberite proizvod i količinu i kliknite **Naruči**. Naručivanje sprema narudžbu, a klijent s dobivenim identifikatorom provjerava status u servisu Plaćanje. U odjeljku **Mikroservisi** pratite putanje i HTTP statuse zahtjeva koje je poslao preglednik.
+**Pokretanje s Makefileom**
 
-## 4.4 Zadatak – nacrtajte proizvoljnu mikroservisnu arhitekturu
+Ostanite u mapi `examples/4.2` u svakom terminalu. Nakon što jednom pokrenete `npm --prefix react_client ci`, za demonstraciju pokrenite `make katalog`, `make narucivanje` i `make client` u zasebnim terminalima. Nakon prve narudžbe pokrenite `make placanje` u četvrtom terminalu da biste vidjeli kako se narudžba obradi kad Plaćanje postane dostupno.
+
+Za istodobno pokretanje svih servisa i klijenta koristite `make all`. Za izradu svih baza pokrenite `make databases`.
+
+1. Otvorite adresu koju Vite ispiše. Ako se replika još učitava, kliknite **Osvježi cijene iz CQRS replike**. Naručite tipkovnicu dok Plaćanje još nije pokrenuto. U prikazu **Mikroservisi monitoring** provjerite da je `POST /narudzbe` vratio `202` i da narudžba ostaje na čekanju.
+2. Pokrenite Plaćanje. Webshop će pri sljedećim provjerama prikazati da je narudžba potvrđena. Zatim naručite dva laptopa. Simulacija odbija iznose iznad 1.000 €, pa ćete vidjeti i stanje `ODBIJENA`.
+3. Promijenite cijenu tipkovnice na 45 € u Katalogu. Pričekajte da Naručivanje preuzme događaj i osvježite cijene. Nova narudžba koristi 45 €, a prethodna zadržava 40 €. Nakon što se promjena pojavi u replici, ugasite Katalog i pokušajte ponovno naručiti.
+
+```bash
+curl -X PATCH http://127.0.0.1:8180/proizvodi/7/cijena \
+  -H 'Content-Type: application/json' \
+  -d '{"cijena_eur":45}'
+```
+
+> Zapamtite: Asinkrona obrada je uvijek poželjna kod mikroservisne arhitekture kako bismo izbjegli čekanje na odgovor drugog servisa te na taj način zadovoljili i principe **samostalnosti servisa** i **slabe povezanosti**.
+
+## 4.3 Zadatak – nacrtajte proizvoljnu mikroservisnu arhitekturu
 
 **Zadatak donosi 2 boda.** Odaberite jednu od predloženih tema ispod ili osmislite vlastitu. U alatu [Excalidraw](https://excalidraw.com/) (ili drugom alatu po želji) nacrtajte mikroservisnu arhitekturu za odabranu temu.
 
@@ -1244,9 +1315,17 @@ Kupac želi pratiti status narudžbe. Mogao bi svakih nekoliko sekundi slati nov
 
 U sljedećem primjeru klijent šalje HTTP zahtjev za prijelaz na WebSocket. Poziv `await ws.prepare(request)` na poslužitelju dovršava taj prijelaz. Od tog trenutka obje strane mogu razmjenjivati tekstualne ili binarne poruke dok jedna od njih ne zatvori vezu. Adresa počinje s `ws://`, odnosno `wss://` kada je veza zaštićena TLS-om.
 
+<p align="center">
+  <img src="screenshots/websocket-uspostava-razmjena-i-zatvaranje.png" alt="Klijent pokreće rukovanje, poslužitelj potvrđuje vezu, a zatim slijede dvosmjerna razmjena poruka i zatvaranje veze." width="65%">
+</p>
+
+> Slika 23. Plava strelica prikazuje HTTP zahtjev kojim klijent traži prijelaz na WebSocket, a zelena odgovor kojim poslužitelj prihvaća prijelaz. Žuta strelica ima dva vrha jer nakon uspostave veze obje strane mogu samostalno slati poruke. Crvena označava zatvaranje veze, koje može pokrenuti bilo koja strana.
+
 ### 5.2.1 WebSocket poslužitelj
 
-U mapi [`examples/5.2.1`](examples/5.2.1) pokrenite `python3 websocket_posluzitelj.py` u prvom terminalu.
+Ovaj primjer definira WebSocket poslužitelj koji sluša na ruti `/ws`.
+
+Kada klijent uspostavi vezu, poslužitelj prima poruke i odgovara s potvrdom primanja.
 
 ```python
 # examples/5.2.1/websocket_posluzitelj.py
@@ -1270,11 +1349,19 @@ app.router.add_get('/ws', websocket_handler)
 web.run_app(app, host='localhost', port=8080)
 ```
 
-Ovaj primjer definira WebSocket poslužitelj koji sluša na ruti `/ws`. Kada klijent uspostavi vezu, poslužitelj prima poruke i odgovara s potvrdom primanja.
+**Kako pokrenuti?**
+
+U prvom terminalu otvorite mapu [`examples/5.2.1`](examples/5.2.1) i pokrenite poslužitelj. Ostavite ga pokrenutog za sljedeći primjer.
+
+```bash
+# Terminal 1
+→ python3 websocket_posluzitelj.py
+```
+
+> Što ako su vam portovi već zauzeti i ne znate gdje su pokrenuti drugi procesi?
+> Naredbom `lsof -i :8080` možete provjeriti koji proces koristi port 8080. Ako je to Python, možete ga zaustaviti naredbom `kill -9 <PID>`. Flag `-9` šalje signal `SIGKILL`, koji odmah prekida proces.
 
 ### 5.2.2 WebSocket klijent
-
-U drugom terminalu iz mape [`examples/5.2.2`](examples/5.2.2) pokrenite `python3 websocket_klijent.py`.
 
 ```python
 # examples/5.2.2/websocket_klijent.py
@@ -1295,7 +1382,16 @@ async def websocket_client():
 asyncio.run(websocket_client())
 ```
 
-_Primjer u jednom procesu:_ Zaustavite prethodni poslužitelj s `Ctrl+C` i iz iste mape pokrenite `python3 websocket_jedan_proces.py`. Skripta pomoću `AppRunnera` pokrene poslužitelj, zatim otvori klijentsku sesiju i na kraju ugasi poslužitelj.
+**Kako pokrenuti?**
+
+Dok poslužitelj iz 5.2.1 radi u prvom terminalu, u drugom otvorite mapu [`examples/5.2.2`](examples/5.2.2) i pokrenite klijent.
+
+```bash
+# Terminal 2
+→ python3 websocket_klijent.py
+```
+
+_Primjer u jednom procesu:_ Skripta pomoću `AppRunnera` pokrene poslužitelj, zatim otvori klijentsku sesiju i na kraju ugasi poslužitelj.
 
 ```python
 # examples/5.2.2/websocket_jedan_proces.py
@@ -1355,6 +1451,15 @@ async def main():
 asyncio.run(main())
 ```
 
+**Kako pokrenuti?**
+
+U prvom terminalu zaustavite poslužitelj s `Ctrl+C`. U drugom terminalu, u istoj mapi, pokrenite primjer u jednom procesu.
+
+```bash
+# Terminal 2
+→ python3 websocket_jedan_proces.py
+```
+
 Rezultat:
 
 ```text
@@ -1363,220 +1468,155 @@ Klijent: Primljena poruka: Pozdrav, WebSocket poslužitelju!
 WebSocket veza zatvorena
 ```
 
-## 5.3 gRPC
+## 5.3 API gateway
+
+Kako preglednik zna kojem servisu poslati zahtjev? **API gateway** (pristupnik) daje mu jednu adresu za pristup aplikaciji.
+
+**Pristupnik prema pravilima usmjeravanja odabire servis**, **prosljeđuje mu zahtjev i vraća njegov odgovor klijentu**. Tako preglednik može koristiti `/proizvodi` i `/narudzbe` na istoj adresi, iako ih obrađuju različiti servisi. Pristupnik može i provjeravati ovlasti, ograničiti broj zahtjeva ili objediniti odgovore više servisa.
+
+U [odjeljku 1.2](#12-mikroservisna-arhitektura) naveli smo NGINX, Kong, Zuul i Traefik te upravljane usluge AWS API Gateway, Google Cloud Apigee i Azure API Management.
+
+<table role="presentation"><tr>
+  <td width="145" align="center" style="border: 0"><img src="screenshots/nginx-logo.svg" alt="NGINX" width="125"></td>
+  <td style="border: 0">U FIPU Webshopu koristimo <strong>NGINX</strong> kao pristupnik na adresi <code>http://127.0.0.1:8000</code>. On poslužuje React aplikaciju te prosljeđuje HTTP zahtjeve i WebSocket vezu prema servisima.</td>
+</tr></table>
+
+<p align="center">
+  <img src="screenshots/webshop-nginx.svg" alt="React klijent pristupa NGINX-u na portu 8000. Gateway usmjerava promet prema servisima KatalogServis, NaručivanjeServis i PlaćanjeServis. NaručivanjeServis izravno poziva KatalogServis preko HTTP-a i PlaćanjeServis preko gRPC-a." width="82%">
+</p>
+
+> Slika 24. NGINX usmjerava vanjski promet na tri servisa. _NaručivanjeServis_ izravno poziva _PlaćanjeServis_ preko gRPC-a na portu 50051.
+
+Pogledajmo dio naše datoteke [`nginx.conf`](examples/5.3/nginx.conf) koji usmjerava narudžbe. Blok `server` opisuje ulaznu točku, `listen` određuje adresu i port, `location` prepoznaje početak putanje, a `proxy_pass` određuje kamo se zahtjev prosljeđuje.
+
+```nginx
+server {
+    listen 127.0.0.1:8000;
+
+    location /narudzbe {
+        proxy_pass http://127.0.0.1:8281;
+    }
+}
+```
+
+Kad preglednik pošalje `POST http://127.0.0.1:8000/narudzbe`, **NGINX usmjerivač će proslijediti `POST /narudzbe` servisu _NaručivanjeServis_ na portu `8281`.** Odgovor servisa vraća se pregledniku preko iste ulazne adrese.
+
+## 5.4 FIPU Webshop – WebSocket, gRPC i API gateway
+
+Kako kupac sazna da je naplata prošla? U [webshopu iz 4.2](examples/4.2) preglednik periodički provjerava narudžbu. U [ovom primjeru](examples/5.3) kupac dobiva ishod preko otvorene WebSocket veze. Zadržavamo tri servisa, njihove SQLite baze, CQRS repliku za prikaz kataloga i trajni nalog za naplatu. _NaručivanjeServis_ taj nalog šalje servisu _PlaćanjeServis_ gRPC pozivom.
+
+### 5.4.1 gRPC ugovor
 
 <table role="presentation"><tr>
   <td width="145" align="center" style="border: 0"><img src="screenshots/grpc.svg" alt="gRPC" width="125"></td>
   <td style="border: 0">Google je razvio gRPC na temelju iskustva sa svojim internim sustavom Stubby. Godine 2015. objavio je gRPC kao projekt otvorenog kôda. Pomoću njega jedan servis može pozvati metodu drugog servisa čak i kada su napisani u različitim programskim jezicima. <a href="https://en.wikipedia.org/wiki/GRPC#History">Povijest gRPC-a</a></td>
 </tr></table>
 
-Što ako servis za narudžbe treba provjeriti ima li proizvoda na zalihi? Uz **gRPC** može pozvati metodu `ProvjeriZalihu` na skladišnom servisu. Takav poziv preko mreže zovemo _udaljeni poziv procedure_ (engl. _remote procedure call_, RPC).
-
-Oba servisa koriste isti **ugovor** zapisan u datoteci `.proto`. U njemu navodimo dostupne metode te tipove poruka koje svaka metoda prima i vraća. Primjerice, ugovor skladišnog servisa možemo zapisati u datoteku [`skladiste.proto`](examples/5.3/skladiste.proto):
-
-`.proto` datoteke definiraju strukturu poruka koje aplikacije razmjenjuju koristeći **Protocol Buffers** komunikacijski protokol. Kod korištenja gRPC, ista metoda može implementirati i metode koje klijent može pozvati prema poslužitelju.
-
-U primjeru ispod, **klijent** može pozvati metodu `ProvjeriZalihu` s porukom tipa `Upit`, a **poslužitelj** će mu vratiti poruku tipa `Stanje`.
-
-Također, **klijent** može pozvati metodu `PratiZalihu` s porukom tipa `Upit`, a **poslužitelj** će mu vratiti tok poruka tipa `Stanje`.
-
-Oznaka `stream` ispred tipa odgovora označava da poslužitelj može slati više poruka kao odgovor na jedan zahtjev.
-
-```proto
-// examples/5.3/skladiste.proto
-syntax = "proto3";
-
-service Skladiste {
-  rpc ProvjeriZalihu (Upit) returns (Stanje);
-  rpc PratiZalihu (Upit) returns (stream Stanje);
-}
-
-message Upit {
-  string sifra_proizvoda = 1;
-}
-
-message Stanje {
-  int32 kolicina = 1;
-}
-```
-
-Iz ugovora se generiraju klase poruka, klijentski objekt (_stub_) i osnova za implementaciju poslužitelja. Klijent poziva metodu na objektu _stub_, gRPC prenosi poruke preko HTTP/2, a poslužitelj izvršava metodu. Poruke se uobičajeno kodiraju u binarnom formatu **Protocol Buffers**. Broj `1` uz polje njegov je identifikator u poruci.
-
-- **Jedan zahtjev, jedan odgovor** (_unary RPC_). Klijent pozove `ProvjeriZalihu` sa šifrom proizvoda i dobije trenutačnu količinu.
-- **Jedan zahtjev, tok odgovora** (_server streaming_). Klijent jednom pozove `PratiZalihu`, a servis mu kroz isti poziv šalje novo stanje pri svakoj promjeni zalihe.
-
-Oznaka `stream` ispred tipa zahtjeva omogućuje i slanje niza poruka s klijenta (_client streaming_). Ako je navedemo i uz zahtjev i uz odgovor, obje strane mogu slati poruke neovisno jedna o drugoj (_bidirectional streaming_).
-
-<div class="page-break"></div>
-
-## 5.4 FIPU Webshop - nadogradnja sa WebSockets
-
-Kupac nakon narudžbe u pregledniku vidi **Plaćanje na čekanju**. Kad simuliramo potvrdu naplate, isti prikaz automatski se promijeni u **Plaćeno**. Preglednik otvara WebSocket vezu sa servisom _PlaćanjeServis_ jer taj servis sprema status u `placanja.db`.
+- **Udaljeni poziv procedure** (engl. _remote procedure call_, RPC) poziv je metode na drugom servisu preko mreže. U našem webshopu _NaručivanjeServis_ tako poziva metodu `KreirajPlacanje` na servisu _PlaćanjeServis_.
+- **gRPC ugovor** zapisujemo u datoteci `.proto`. U njoj navodimo koje metode servis nudi te koji tip poruke svaka metoda prima i vraća.
+- **Protocol Buffers** (skraćeno _Protobuf_) služi za opis poruka i njihovo kodiranje u binarni oblik za prijenos. Primjerice, zahtjev za plaćanje sadrži broj narudžbe i iznos.
+- **Stub** je objekt na strani klijenta preko kojeg pozivamo udaljene metode. Klasa `PlacanjeStub` generira se iz ugovora. Kad _NaručivanjeServis_ pozove `stub.KreirajPlacanje(...)`, gRPC pošalje zahtjev servisu _PlaćanjeServis_ i vrati njegov odgovor.
 
 <p align="center">
-  <img src="screenshots/webshop-websocket.svg" alt="Preglednik šalje narudžbu servisu narucivanje_servis.py, koji dohvaća cijenu od katalog_servis.py i traži naplatu od placanje_servis.py. Nakon HTTP potvrde iz terminala placanje_servis.py šalje novi status pregledniku otvorenom WebSocket vezom." width="95%">
+  <img src="screenshots/grpc-stubovi-i-razmjena-protobuf-poruka.png" alt="Klijenti u Rubyju i Javi preko svojih gRPC stubova šalju zahtjeve servisu u C++-u i primaju odgovore." width="80%">
 </p>
 
-> Slika 22. Nakon ručne potvrde naplate _PlaćanjeServis_ šalje ažurirani status pregledniku preko otvorene WebSocket veze.
+> Slika 25. Oba klijenta preko svojih stubova pozivaju gRPC servis u C++-u. Ruby klijent šalje jedan zahtjev i prima jedan odgovor, a Android klijent u Javi šalje jedan zahtjev i prima tok poruka.
 
-1. Preglednik šalje `POST /narudzbe` servisu _NaručivanjeServis_. _NaručivanjeServis_ dohvati cijenu iz servisa _KatalogServis_ i pošalje `POST /placanja` servisu _PlaćanjeServis_, koji spremi status `na_cekanju`.
-2. Preglednik iz odgovora na narudžbu uzme `placanje_id` i otvori `ws://127.0.0.1:8082/ws/placanja/{id}`. _PlaćanjeServis_ odmah pošalje trenutačni zapis. Ako se preglednik spoji poslije potvrde, odmah će primiti `placeno`.
-3. Iz terminala šaljemo `POST /placanja/{id}/potvrdi`. _PlaćanjeServis_ spremi status `placeno` i pošalje ažurirani zapis svim otvorenim WebSocket vezama za to plaćanje.
-
-U datoteci [`pracenje.html`](examples/5.4/pracenje.html) preglednik otvara WebSocket vezu i čita poruke o statusu plaćanja.
-
-```javascript
-// Primjer: examples/5.4/pracenje.html
-const ws = new WebSocket(adresa);
-ws.addEventListener("message", (event) => {
-  const poruka = JSON.parse(event.data);
-  // Prikaži novi status u pregledniku.
-});
-```
-
-_Poruka koju prima preglednik nakon potvrde, za plaćanje s identifikatorom 1:_
-
-```json
-{ "placanje_id": 1, "iznos_eur": 80, "status": "placeno" }
-```
-
-**Pokretanje:** Iz mape [`examples/4.0`](examples/4.0) pokrenite po jednu naredbu u svakom od triju terminala, u istom Python okruženju s instaliranim `aiohttp`. Ako ste prethodno mijenjali cijenu tipkovnice, vratite je na 40 € naredbom `sqlite3 katalog_servis/katalog.db "UPDATE proizvodi SET cijena_eur = 40 WHERE id = 7;"`.
-
-| Terminal | Naredba                                                 |
-| -------- | ------------------------------------------------------- |
-| 1        | `python3 katalog_servis/katalog_servis.py`              |
-| 2        | `python3 narucivanje_servis/narucivanje_servis.py`      |
-| 3        | `python3 placanje_servis/placanje_servis.py --pracenje` |
-
-Otvorite [http://127.0.0.1:8081/](http://127.0.0.1:8081/) i kliknite **Naruči**. Pričekajte da stranica prikaže **Plaćanje na čekanju**. Iz četvrtog terminala pokrenite naredbu prikazanu na stranici. Za plaćanje s identifikatorom `1` ona glasi:
-
-```bash
-→ curl -X POST http://127.0.0.1:8082/placanja/1/potvrdi
-```
-
-Promatrajte kako se status u pregledniku mijenja bez ponovnog učitavanja stranice. U kartici **Network → WS** razvojnih alata možete vidjeti početnu poruku i poruku nakon potvrde na istoj vezi.
-
-<div class="page-break"></div>
-
-## 5.5 FIPU Webshop - nadogradnja sa gRPC
-
-U ovoj varijanti _NaručivanjeServis_ kreira plaćanje pozivom **`KreirajPlacanje`** na gRPC poslužitelju servisa _PlaćanjeServis_, na portu `50051`. Poziv je _unary RPC_: _NaručivanjeServis_ pošalje broj narudžbe i iznos, a _PlaćanjeServis_ spremi zapis sa statusom `na_cekanju` i vrati identifikator plaćanja, iznos i status. Preglednik i dalje koristi HTTP za narudžbu i WebSocket za kasniji status.
-
-<p align="center">
-  <img src="screenshots/webshop-grpc.svg" alt="Iz servisa NaručivanjeServis ide HTTP zahtjev prema servisu KatalogServis i gRPC poziv KreirajPlacanje prema servisu PlaćanjeServis na portu 50051. Preglednik prati status preko WebSocketa na portu 8082. Terminal šalje HTTP potvrdu servisu PlaćanjeServis." width="95%">
-</p>
-
-> Slika 23. _NaručivanjeServis_ kreira plaćanje gRPC pozivom `KreirajPlacanje`. _PlaćanjeServis_ šalje kasniju promjenu statusa pregledniku preko WebSocketa.
-
-**Sintaksa:** U datoteci [`protokoli/placanje.proto`](examples/5.5/protokoli/placanje.proto) opisujemo metodu te tipove zahtjeva i odgovora.
+U ugovoru [`protokoli/placanje.proto`](examples/5.3/protokoli/placanje.proto) metoda `KreirajPlacanje` prima jedan zahtjev i vraća jedan odgovor (engl. _unary RPC_).
 
 ```proto
-// examples/5.5/protokoli/placanje.proto
 service Placanje {
   rpc KreirajPlacanje (ZahtjevZaPlacanje) returns (PotvrdaPlacanja);
 }
 ```
 
-| Poruka              | Polja                                |
-| ------------------- | ------------------------------------ |
-| `ZahtjevZaPlacanje` | `narudzba_id`, `iznos_eur`           |
-| `PotvrdaPlacanja`   | `placanje_id`, `iznos_eur`, `status` |
+_NaručivanjeServis_ šalje `narudzba_id` i `iznos_eur`. _PlaćanjeServis_ vraća `placanje_id`, iznos i trenutačni status. Status `na_cekanju` znači da je _PlaćanjeServis_ spremio nalog. Kupac će ishod naplate primiti kasnije.
 
-Iz ugovora se generiraju Python klase poruka i klijent (_stub_). U servisu _NaručivanjeServis_ poziv izgleda ovako:
+U pozadinskom zadatku servisa [_NaručivanjeServis_](examples/5.3/narucivanje_servis/narucivanje_servis.py) od spremljenog naloga izradimo `ZahtjevZaPlacanje` i pozovemo metodu preko objekta `stub`. Parametar `timeout` ograničava čekanje odgovora na tri sekunde.
 
 ```python
-# Primjer: examples/4.0/narucivanje_servis/narucivanje_servis.py
-zahtjev = placanje_pb2.ZahtjevZaPlacanje(narudzba_id=42, iznos_eur=80)
+zahtjev = placanje_pb2.ZahtjevZaPlacanje(**nalog)
 potvrda = await stub.KreirajPlacanje(zahtjev, timeout=3)
-print(potvrda.placanje_id, potvrda.status)
 ```
 
-Potvrda ovog poziva znači da je zapis plaćanja stvoren. Status `na_cekanju` mijenjamo ručno kao u 5.4, pa preglednik dobije poruku `placeno` preko postojeće WebSocket veze. Ako gRPC poziv ne uspije, narudžba ostaje spremljena i _NaručivanjeServis_ vraća `202 Accepted` bez identifikatora plaćanja.
-
-#### Upute za pokretanje
-
-1. **Otvorite mapu webshopa.** Zaustavite servise iz primjera 5.4 i u terminalu otvorite mapu `examples/4.0`.
-
-2. **Aktivirajte Python okruženje.** Ako već imate Conda okruženje za vježbe, aktivirajte ga. Za novo okruženje naredbu `conda create` pokrenite samo prvi put.
-
-   ```bash
-   → conda create -n fipu-rs5 python=3.14 pip
-   → conda activate fipu-rs5
-   ```
-
-3. **Instalirajte ovisnosti i generirajte gRPC module.** Iz mape `examples/4.0` prevedite ugovor iz `examples/5.5`. Generator će zapisati Python module u `examples/4.0/protokoli`, odakle ih učitavaju servisi. Ako se naredba za Python u vašem okruženju zove `python3`, upotrijebite `python3` u sljedećim naredbama.
-
-   ```bash
-   # examples/5.5/protokoli/placanje.proto
-   → python -m pip install aiohttp grpcio-tools
-   → python -m grpc_tools.protoc -I../5.5 \
-       --python_out=. --grpc_python_out=. ../5.5/protokoli/placanje.proto
-   ```
-
-4. **Pokrenite tri servisa.** U svakom terminalu otvorite mapu `examples/4.0`. Ako koristite Condu, u svakom terminalu aktivirajte isto okruženje, primjerice naredbom `conda activate fipu-rs5`. Pokretanje s `-m` omogućuje servisima uvoz zajedničkih modula iz mape `protokoli`.
-
-   | Terminal                | Naredba                                                  |
-   | ----------------------- | -------------------------------------------------------- |
-   | 1 · _KatalogServis_     | `python katalog_servis/katalog_servis.py`                |
-   | 2 · _PlaćanjeServis_    | `python -m placanje_servis.placanje_servis --grpc`       |
-   | 3 · _NaručivanjeServis_ | `python -m narucivanje_servis.narucivanje_servis --grpc` |
-
-5. **Isprobajte kupnju.** Ponovite kupnju i potvrdu plaćanja na [http://127.0.0.1:8081/](http://127.0.0.1:8081/). Usporedite klijentski poziv u servisu _NaručivanjeServis_ s `POST /placanja` iz primjera 5.4.
-
-Za provjeru oba toka iz mape webshopa pokrenite `python -m unittest -v`.
-
-<div class="page-break"></div>
-
-# 6. API Gateway kroz NGINX
-
-**API gateway** je zajednička ulazna točka za vanjske klijente. U FIPU Webshopu preglednik se spaja na jednu adresu, `http://127.0.0.1:8000`. NGINX radi kao _reverse proxy_ i prema putanji prosljeđuje zahtjev odgovarajućem servisu.
-
-<img src="screenshots/nginx-logo.svg" alt="NGINX" width="125">
+### 5.4.2 Tijek jedne kupnje
 
 <p align="center">
-  <img src="screenshots/webshop-nginx.svg" alt="Preglednik pristupa NGINX gatewayu na portu 8000. NGINX usmjerava HTTP zahtjeve prema servisu KatalogServis, servisu NaručivanjeServis i servisu PlaćanjeServis, a WebSocket vezu prema servisu PlaćanjeServis. NaručivanjeServis izravno poziva KatalogServis preko HTTP-a i PlaćanjeServis preko gRPC-a." width="95%">
+  <img src="screenshots/webshop-grpc.svg" alt="Preglednik šalje narudžbu i prati status plaćanja preko NGINX API gatewaya. Terminal preko istog gatewaya potvrđuje naplatu. NaručivanjeServis izravno čita cijenu iz servisa KatalogServis preko HTTP-a i otvara plaćanje gRPC pozivom KreirajPlacanje." width="95%">
 </p>
 
-> Slika 24. NGINX prosljeđuje zahtjeve klijenta prema odgovarajućem servisu. _NaručivanjeServis_ izravno poziva _KatalogServis_ i _PlaćanjeServis_ pri obradi narudžbe.
+> Slika 26. Preglednik šalje narudžbu i prati status plaćanja preko API gatewaya (NGINX), a terminal ga koristi za potvrdu naplate. _NaručivanjeServis_ izravno poziva _KatalogServis_ preko HTTP-a i _PlaćanjeServis_ preko gRPC-a.
 
-## 6.1 Usmjeravanje zahtjeva
+1. **HTTP narudžba.** Kupac odabere dvije tipkovnice i klikne **Naruči**. NGINX proslijedi `POST /narudzbe` servisu _NaručivanjeServis_. Za izvršenje kupnje servis pozove `GET /proizvodi/7` na _KatalogServisu_ i pohrani aktualnu jediničnu cijenu. Pri početnoj cijeni od 40 € narudžba iznosi **80 €**. I narudžbu i nalog sprema u istoj transakciji, a pregledniku vraća `202 Accepted` i broj narudžbe.
+2. **gRPC nalog za plaćanje.** Pozadinski zadatak servisa [_NaručivanjeServis_](examples/5.3/narucivanje_servis/narucivanje_servis.py) šalje spremljeni nalog metodom `KreirajPlacanje`. Ako je _PlaćanjeServis_ ugašen, nalog ostaje u bazi za ponovni pokušaj. Jedinstveni `narudzba_id` u bazi servisa _PlaćanjeServis_ osigurava da ponovljeni poziv vrati isto plaćanje.
+3. **WebSocket pretplata.** React provjerava `GET /narudzbe/{id}` dok _NaručivanjeServis_ ne vrati `placanje_id`. Tada otvara `/ws/placanja/{id}` preko gatewaya. [_PlaćanjeServis_](examples/5.3/placanje_servis/placanje_servis.py) odmah šalje stanje iz svoje baze, pa i klijent koji se ponovno spoji dobije aktualan podatak.
+4. **Ishod naplate.** Klik na **Simuliraj WS** šalje `POST /placanja/{id}/potvrdi`. Do iznosa od 1.000 € _PlaćanjeServis_ sprema `placeno`, a iznad tog iznosa `odbijeno`. Servis upisuje ishod i šalje ga svim preglednicima koji prate to plaćanje. React mijenja prikaz čim primi WebSocket poruku. Kao u 4.2, _NaručivanjeServis_ u pozadini preuzima spremljene ishode te zaključuje svoju narudžbu kao `POTVRDENA` ili `ODBIJENA`.
+5. **Simulacija dostave.** Nakon uspješne naplate _PlaćanjeServis_ kroz istu vezu šalje četiri JSON poruke s korakom i opisom dostave, jednu svakih pet sekundi. Svaka poruka dodaje redak sa zelenom kvačicom u Reactu. Nakon poruke o dostavi servis zatvara vezu kodom `1000`. Kod odbijene naplate zatvara je odmah nakon slanja ishoda. Ako se klijent ponovno spoji na uspješno plaćanje, servis ponovno prikazuje slijed simulirane dostave.
 
-| Putanja                                    | Protokol  | Odredište                              |
-| ------------------------------------------ | --------- | -------------------------------------- |
-| `/`, `/narudzbe`, `/narudzbe/{id}`         | HTTP      | _NaručivanjeServis_ · `127.0.0.1:8081` |
-| `/proizvodi/{id}`                          | HTTP      | _KatalogServis_ · `127.0.0.1:8080`     |
-| `/placanja/{id}`, `/placanja/{id}/potvrdi` | HTTP      | _PlaćanjeServis_ · `127.0.0.1:8082`    |
-| `/ws/placanja/{id}`                        | WebSocket | _PlaćanjeServis_ · `127.0.0.1:8082`    |
-
-U datoteci [`nginx.conf`](examples/6.1/nginx.conf) direktiva `location` odabire zahtjeve prema putanji, a `proxy_pass` određuje adresu servisa. Za WebSocket još prosljeđujemo zaglavlja koja poslužitelju omogućuju prelazak s HTTP-a na WebSocket. [Dokumentacija NGINX-a](https://nginx.org/en/docs/http/websocket.html)
-
-**Sintaksa:**
+Za WebSocket rutu u [konfiguraciji NGINX-a](examples/5.3/nginx.conf) gateway prosljeđuje i zaglavlja za prijelaz s HTTP-a na otvorenu vezu.
 
 ```nginx
-# examples/6.1/nginx.conf
 location /ws/placanja/ {
-    proxy_pass http://127.0.0.1:8082;
+    proxy_pass http://127.0.0.1:8282;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
 }
 ```
 
-Kad kupac pošalje narudžbu, NGINX je proslijedi servisu _NaručivanjeServis_. _NaručivanjeServis_ izravno kontaktira _KatalogServis_ preko HTTP-a i _PlaćanjeServis_ metodom `KreirajPlacanje` preko gRPC-a na portu `50051`. Kad se plaćanje potvrdi, njegova nova vrijednost stigne pregledniku preko WebSocket veze koju prosljeđuje NGINX.
+### 5.4.3 Pokretanje i demonstracija
 
-#### Upute za pokretanje NGINX-a
+**Kako pokrenuti?**
 
-1. **Pokrenite tri servisa webshopa** kao u [odjeljku 5.5](#55-fipu-webshop---nadogradnja-sa-grpc). Ako već rade, ostavite ih pokrenute.
+U svakom terminalu otvorite mapu [`examples/5.3`](examples/5.3). Za servise koristite isto Python okruženje. Za korisničko sučelje trebaju vam Node.js s npm-om i NGINX. NGINX na macOS-u možete instalirati naredbom `brew install nginx`, a na Debianu ili Ubuntuu naredbom `sudo apt install nginx`.
 
-2. **Instalirajte NGINX** ako ga još nemate. Na macOS-u s Homebrewom pokrenite `brew install nginx`. Na Debianu ili Ubuntuu možete koristiti `sudo apt install nginx`. [Homebrew paket](https://formulae.brew.sh/formula/nginx) · [NGINX paketi za Linux](https://nginx.org/en/linux_packages.html)
+Jednom pripremite ovisnosti, iz ugovora generirajte Python module za gRPC klijenta i poslužitelja te izgradite React aplikaciju.
 
-3. **Pokrenite gateway.** U dodatnom terminalu iz mape [`examples/6.1`](examples/6.1) pokrenite sljedeće naredbe. Privremena mapa služi za radne datoteke NGINX-a.
+```bash
+python3 -m pip install aiohttp grpcio-tools
+python3 -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. protokoli/placanje.proto
+npm --prefix react_client ci
+npm --prefix react_client run build
+```
 
-   ```bash
-   # examples/6.1/nginx.conf
-   → NGINX_RUN_DIR="$(mktemp -d)"
-   → nginx -e stderr -p "$NGINX_RUN_DIR/" -c "$PWD/nginx.conf" -t
-   → nginx -e stderr -p "$NGINX_RUN_DIR/" -c "$PWD/nginx.conf" -g 'daemon off;'
-   ```
+U zasebnim terminalima pokrenite sljedeće naredbe. Svaki servis pri prvom pokretanju stvara svoju bazu u vlastitoj mapi.
 
-4. **Pratite kupnju preko jedne adrese.** Otvorite [webshop na portu 8000](http://127.0.0.1:8000/) i kliknite **Naruči**. Kad se prikaže **Plaćanje na čekanju**, kopirajte naredbu prikazanu na stranici i izvršite je u novom terminalu. Naredba i WebSocket koriste port `8000`, a status se mijenja u **Plaćeno** bez ponovnog učitavanja stranice. U kartici **Network → WS** možete provjeriti adresu WebSocket veze i primljene poruke.
+| Terminal                | Naredba iz mape `examples/5.3`                     |
+| ----------------------- | -------------------------------------------------- |
+| 1 · _KatalogServis_     | `python3 katalog_servis/katalog_servis.py`         |
+| 2 · _NaručivanjeServis_ | `python3 narucivanje_servis/narucivanje_servis.py` |
+| 3 · _PlaćanjeServis_    | `python3 placanje_servis/placanje_servis.py`       |
+
+U četvrtom terminalu pokrenite gateway. Privremene datoteke i PID sprema u mapu `.nginx`.
+
+```bash
+mkdir -p .nginx
+nginx -e stderr -p "$PWD/" -c nginx.conf -t
+nginx -e stderr -p "$PWD/" -c nginx.conf -g 'daemon off;'
+```
+
+**Pokretanje s Makefileom**
+
+Uz instalirani NGINX iz mape `examples/5.3` pokrenite `make setup` za pripremu lokalnog Python okruženja, npm ovisnosti i gRPC modula. Zatim pokrenite `make all` da biste pokrenuli sva tri servisa te izgradili i poslužili React klijent kroz gateway na portu `8000`.
+
+Za pokretanje u zasebnim terminalima iz iste mape koristite `make katalog`, `make narucivanje`, `make grpc` i `make gateway`. Ciljevi `make grpc` i `make placanje` pokreću isti servis s HTTP-om i gRPC-om na portovima `8282` i `50051`. Ciljevi `make gateway` i `make client` izgrađuju React klijent i pokreću NGINX. Pomoću `make proto` možete pripremiti gRPC module, a pomoću `make databases` izraditi sve baze.
+
+1. Otvorite [webshop na portu 8000](http://127.0.0.1:8000/). Uključite **Mikroservisi monitoring**, za tipkovnicu odaberite količinu 2 i kliknite **Naruči**. Pronađite HTTP odgovor `202`, broj plaćanja koji je vratila metoda `KreirajPlacanje`, događaj **WebSocket otvoren** na `/ws/placanja/{id}` i prvu poruku sa statusom `na_cekanju`.
+2. Kliknite **Simuliraj WS**. Prvo stiže poruka `placeno`, a zatim kroz istu vezu stižu statusi od preuzimanja do dostave, bez novih HTTP zahtjeva za njihovo dohvaćanje. Pratite zelene kvačice i oznaku **WebSocket zatvoren** na kraju. U monitoringu otvorite **JSON tijelo** poruke o pošiljci ili pogledajte **Network → WS** u razvojnim alatima preglednika. Simulaciju možete pokrenuti i iz terminala kao na slici 25. Za plaćanje broj 1 naredba glasi `curl -X POST http://127.0.0.1:8000/placanja/1/potvrdi`.
+3. Naručite dva laptopa po početnoj cijeni od 750 € i ponovite naplatu. Usporedite primljeni status `odbijeno` s prethodnim `placeno`. U oba slučaja preglednik primi ishod preko WebSocketa.
+
+## 5.5 Usporedba HTTP-a, WebSocketa i gRPC-a
+
+Stupac **HTTP(S)** prikazuje uobičajeni model zahtjev–odgovor kakav koristimo u webshopu. **gRPC** također koristi HTTP. Preko HTTP/2 prenosi udaljene pozive metoda i njihove poruke.
+
+| Svojstvo                  | <img src="screenshots/http.svg" alt="" width="34" style="vertical-align: middle"> HTTP(S) | <img src="screenshots/ws.png" alt="" width="16" style="vertical-align: middle"> WebSocket | <img src="screenshots/grpc.svg" alt="" width="34" style="vertical-align: middle"> gRPC                           |
+| ------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| **Model komunikacije**    | Klijent šalje zahtjev, a poslužitelj vraća odgovor.                                       | Klijent otvara vezu. Obje strane mogu samostalno slati poruke dok je veza otvorena.       | Klijent poziva udaljenu metodu. Poziv može imati jedan zahtjev i odgovor ili tok poruka u jednom ili oba smjera. |
+| **Format podataka**       | Različiti formati, npr. JSON za podatke ili HTML za stranicu.                             | Tekstualne ili binarne poruke, npr. JSON u tekstualnoj poruci.                            | Najčešće binarne poruke kodirane Protobufom.                                                                     |
+| **Ugovor**                | HTTP metoda, putanja, statusni kôd i dogovoreni format tijela.                            | Putanja za spajanje te dogovoreni tipovi i sadržaj poruka.                                | Metode i tipovi poruka definirani u `.proto` datoteci. Iz nje se generiraju stubovi.                             |
+| **Podrška u pregledniku** | Izravno, primjerice preko `fetch()`.                                                      | Izravno, preko objekta `WebSocket`.                                                       | Preko prilagodbe za preglednik, primjerice gRPC-Web.                                                             |
+| **Tipična primjena**      | Dohvat podataka ili slanje zahtjeva za promjenu.                                          | Obavijesti i dvosmjerna komunikacija u stvarnom vremenu.                                  | Pozivi između servisa s tipiziranim ugovorom (definiranim u datoteci `.proto`).                                  |
+| **U FIPU Webshopu**       | Preglednik šalje `POST /narudzbe` i dobiva broj narudžbe.                                 | _PlaćanjeServis_ javlja pregledniku da je plaćanje uspjelo ili je odbijeno.               | _NaručivanjeServis_ poziva `KreirajPlacanje` na servisu _PlaćanjeServis_.                                        |
+
+> gRPC je pogodniji za servis-to-service komunikaciju zbog svoje tipizirane prirode i učinkovitog binarnog prijenosa podataka. Međutim, HTTP je jednostavniji za izradu i testiranje.

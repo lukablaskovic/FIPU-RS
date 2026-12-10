@@ -52,3 +52,9 @@ async def main():
         await runner.cleanup()
 
 asyncio.run(main())
+
+# Kako pokrenuti?
+
+# Ako poslužitelj iz 5.2.1 još radi, zaustavite ga s Ctrl+C u prvom terminalu.
+# cd "RS5 - Mikroservisna arhitektura/examples/5.2.2"
+# python3 websocket_jedan_proces.py

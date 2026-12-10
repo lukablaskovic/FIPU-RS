@@ -4,31 +4,31 @@ from pathlib import Path
 
 from aiohttp import web
 
+# Podrži pokretanje datoteke i pokretanje modula s python -m.
+if __package__:
+    from . import business
+else:
+    import business
+
 BAZA = Path(__file__).with_name("katalog.db")
 KLJUC_BAZE = web.AppKey("baza", sqlite3.Connection)
 
 
 async def dohvati_katalog(request):
-    proizvodi = request.app[KLJUC_BAZE].execute(
-        "SELECT id, naziv, cijena_eur FROM proizvodi ORDER BY id"
-    )
-    return web.json_response([dict(proizvod) for proizvod in proizvodi])
+    return web.json_response(business.dohvati_katalog(request.app[KLJUC_BAZE]))
 
 
 async def dohvati_proizvod(request):
-    proizvod = request.app[KLJUC_BAZE].execute(
-        "SELECT id, naziv, cijena_eur FROM proizvodi WHERE id = ?",
-        (int(request.match_info["id"]),),
-    ).fetchone()
+    proizvod = business.dohvati_proizvod(request.app[KLJUC_BAZE], int(request.match_info["id"]))
     if proizvod is None:
         raise web.HTTPNotFound(text="Proizvod ne postoji.")
-    return web.json_response(dict(proizvod))
+    return web.json_response(proizvod)
 
 
 def napravi_app(baza):
     baza.row_factory = sqlite3.Row
-    sql = Path(__file__).with_name("izradi_katalog_bazu.sql")
-    baza.executescript(sql.read_text(encoding="utf-8"))
+    skripta = Path(__file__).with_name("izradi_katalog_bazu.sql")
+    baza.executescript(skripta.read_text(encoding="utf-8"))
 
     app = web.Application()
     app[KLJUC_BAZE] = baza

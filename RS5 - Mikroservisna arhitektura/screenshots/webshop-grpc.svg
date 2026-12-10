@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1560" height="743" viewBox="0 0 1560 743" role="img" aria-labelledby="title description">
   <title id="title">FIPU Webshop · gRPC i WebSocket</title>
-  <desc id="description">Preglednik šalje HTTP narudžbu Naručivanju i upit za praćenje WebSocketom servisu Plaćanje. Naručivanje pročita cijenu iz Kataloga i poziva Plaćanje s gRPC KreirajPlacanje. Terminal šalje HTTP potvrdu. Plaćanje pošalje status pregledniku kroz otvorenu vezu. Svi servisi koriste svoje SQLite baze.</desc>
+  <desc id="description">Preglednik i terminal pristupaju webshopu preko API gatewaya NGINX na portu 8000. Gateway prosljeđuje HTTP narudžbu servisu NaručivanjeServis, a WebSocket praćenje i HTTP potvrdu servisu PlaćanjeServis. NaručivanjeServis izravno poziva KatalogServis preko HTTP-a i PlaćanjeServis preko gRPC-a. PlaćanjeServis šalje status pregledniku kroz WebSocket vezu preko gatewaya.</desc>
   <defs>
     <marker id="strelica" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
       <path d="m2 2 8 5-8 5" fill="none" stroke="#334155" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
-    <marker id="strelica-ws" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
+    <marker id="strelica-ws" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
       <path d="m2 2 8 5-8 5" fill="none" stroke="#2563eb" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <marker id="strelica-grpc" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
@@ -19,6 +19,9 @@
     <text x="765" y="126" font-size="25" fill="#fff">Klijent</text>
     <rect x="1259" y="91" width="249" height="55" rx="15" fill="#64748b"/>
     <text x="1383" y="126" font-size="25" fill="#fff">Terminal</text>
+    <rect x="610" y="201" width="310" height="79" rx="15" fill="#334155"/>
+    <text x="765" y="232" font-size="25" fill="#fff">API Gateway</text>
+    <text x="765" y="259" font-size="21" fill="#fff">NGINX · localhost:8000</text>
 
     <rect x="40" y="346" width="340" height="367" rx="18" fill="#f4f6f8" stroke="#64748b" stroke-width="3"/>
     <text x="210" y="382" font-size="24">katalog_servis/</text>
@@ -26,7 +29,7 @@
     <text x="210" y="431" font-size="22">katalog_servis.py</text>
     <rect x="68" y="449" width="284" height="62" rx="15" fill="#0d9488"/>
     <text x="210" y="475" font-size="22" fill="#fff">Web poslužitelj</text>
-    <text x="210" y="499" font-size="20" fill="#fff">localhost:8080</text>
+    <text x="210" y="499" font-size="20" fill="#fff">localhost:8280</text>
     <path d="M210 606V633" fill="none" stroke="#334155" stroke-width="2.7" stroke-dasharray="6 5" marker-end="url(#strelica)"/>
     <rect x="68" y="634" width="284" height="58" rx="14" fill="#e1f4f1" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="7 5"/>
     <path transform="translate(81 647)" fill="#334155" stroke="none" d="M0 6a15 6 0 1 0 30 0a15 6 0 1 0 -30 0ZM0 10c6 6 24 6 30 0v5c0 8-30 8-30 0ZM0 19c6 6 24 6 30 0v6c0 8-30 8-30 0Z"/>
@@ -38,7 +41,7 @@
     <text x="780" y="431" font-size="22">narucivanje_servis.py</text>
     <rect x="638" y="449" width="284" height="62" rx="15" fill="#0d9488"/>
     <text x="780" y="475" font-size="22" fill="#fff">Web poslužitelj</text>
-    <text x="780" y="499" font-size="20" fill="#fff">localhost:8081</text>
+    <text x="780" y="499" font-size="20" fill="#fff">localhost:8281</text>
     <path d="M780 606V633" fill="none" stroke="#334155" stroke-width="2.7" stroke-dasharray="6 5" marker-end="url(#strelica)"/>
     <rect x="638" y="634" width="284" height="58" rx="14" fill="#e1f4f1" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="7 5"/>
     <path transform="translate(651 647)" fill="#334155" stroke="none" d="M0 6a15 6 0 1 0 30 0a15 6 0 1 0 -30 0ZM0 10c6 6 24 6 30 0v5c0 8-30 8-30 0ZM0 19c6 6 24 6 30 0v6c0 8-30 8-30 0Z"/>
@@ -53,7 +56,7 @@
     <text x="1350" y="431" font-size="22">placanje_servis.py</text>
     <rect x="1208" y="449" width="284" height="62" rx="15" fill="#0d9488"/>
     <text x="1350" y="475" font-size="22" fill="#fff">Web poslužitelj</text>
-    <text x="1350" y="499" font-size="20" fill="#fff">localhost:8082</text>
+    <text x="1350" y="499" font-size="20" fill="#fff">localhost:8282</text>
     <path d="M1350 606V633" fill="none" stroke="#334155" stroke-width="2.7" stroke-dasharray="6 5" marker-end="url(#strelica)"/>
     <rect x="1208" y="634" width="284" height="58" rx="14" fill="#e1f4f1" stroke="#0d9488" stroke-width="2.5" stroke-dasharray="7 5"/>
     <path transform="translate(1221 647)" fill="#334155" stroke="none" d="M0 6a15 6 0 1 0 30 0a15 6 0 1 0 -30 0ZM0 10c6 6 24 6 30 0v5c0 8-30 8-30 0ZM0 19c6 6 24 6 30 0v6c0 8-30 8-30 0Z"/>
@@ -62,17 +65,21 @@
     <text x="1350" y="552" font-size="22" fill="#fff">gRPC poslužitelj</text>
     <text x="1350" y="576" font-size="20" fill="#fff">localhost:50051</text>
     <g fill="none" stroke="#334155" stroke-width="3" stroke-linejoin="round" marker-end="url(#strelica)">
-      <path d="M642 146V448"/>
+      <path d="M660 146V200"/>
+      <path d="M660 280V448"/>
+      <path d="M1383 146V240H921"/>
+      <path d="M920 268H1477V448"/>
       <path d="M638 558H402V480H353"/>
-      <path d="M1489 146V448"/>
     </g>
-    <text x="744" y="240" font-size="21">POST /narudzbe</text>
+    <text x="751" y="326" font-size="21">POST /narudzbe</text>
     <text x="520" y="537" font-size="21">GET /proizvodi/7</text>
-    <text x="1373" y="240" font-size="21">POST</text>
-    <text x="1373" y="268" font-size="21">/placanja/{id}/potvrdi</text>
-    <path d="M1212 449V239H948V118H921" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-end="url(#strelica-ws)"/>
-    <text x="1092" y="199" font-size="21" fill="#1e40af">WebSocket · status plaćanja</text>
-    <text x="1092" y="225" font-size="19" fill="#1e40af">/ws/placanja/{id}</text>
+    <text x="1152" y="224" font-size="21">POST /placanja/{id}/potvrdi</text>
+    <g fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" marker-start="url(#strelica-ws)" marker-end="url(#strelica-ws)">
+      <path d="M870 147V200"/>
+      <path d="M870 281V304H1231V448"/>
+    </g>
+    <text x="1065" y="330" font-size="21" fill="#1e40af">WebSocket · status plaćanja</text>
+    <text x="1065" y="354" font-size="19" fill="#1e40af">/ws/placanja/{id}</text>
 
     <path d="M922 558H1207" fill="none" stroke="#6d28d9" stroke-width="3" marker-end="url(#strelica-grpc)"/>
     <text x="1065" y="510" font-size="21" fill="#5b21b6">gRPC</text>

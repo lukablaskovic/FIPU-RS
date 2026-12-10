@@ -1,6 +1,4 @@
 *.db
 *.db-*
 __pycache__/
-/protokoli/*_pb2.py
-/protokoli/*_pb2_grpc.py
 */*.db*
