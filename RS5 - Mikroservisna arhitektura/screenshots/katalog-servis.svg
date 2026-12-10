@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="530" viewBox="0 0 1080 530" role="img" aria-labelledby="title description">
-  <title id="title">Webshop · katalog_servis</title>
+  <title id="title">Webshop - katalog_servis</title>
   <desc id="description">Mapa katalog_servis sadrži datoteku katalog_servis.py i bazu katalog.db. U Python datoteci prikazani su web poslužitelj i opcionalna klijentska sesija. Web poslužitelj prima HTTP zahtjeve i izvodi SQL upite nad lokalnom bazom.</desc>
   <defs>
     <marker id="strelica" viewBox="0 0 12 14" refX="10" refY="7" markerWidth="12" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
@@ -8,11 +8,11 @@
   </defs>
   <rect width="1080" height="530" fill="#fff"/>
   <g font-family="Arial, Helvetica, sans-serif" fill="#172334" text-anchor="middle">
-    <text x="540" y="46" font-size="35">Webshop · katalog_servis</text>
+    <text x="540" y="46" font-size="35">Webshop - katalog_servis</text>
 
     <rect x="181" y="75" width="258" height="54" rx="15" fill="#64748b"/>
     <text x="310" y="110" font-size="24" fill="#fff">Klijent</text>
-    <text x="364" y="156" font-size="21">GET /proizvodi/7</text>
+    <text x="249" y="156" text-anchor="start" font-size="21">GET /proizvodi/7</text>
 
     <rect x="87" y="185" width="906" height="310" rx="18" fill="#f4f6f8" stroke="#64748b" stroke-width="2.7"/>
     <text x="540" y="221" font-size="25">katalog_servis/</text>

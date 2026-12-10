@@ -11,6 +11,8 @@ async def main():
     app = web.Application()
     app.router.add_get("/status", status)
 
+    print("Pokrećem poslužitelj na http://localhost:8080/")
+
     async with ClientSession() as session:
         runner = web.AppRunner(app)
         await runner.setup()  # Priprema aplikaciju za posluživanje zahtjeva.
@@ -23,3 +25,12 @@ async def main():
 
 
 asyncio.run(main())
+
+# Kako pokrenuti?
+
+# Terminal 1
+# cd RS5/examples/3.2
+# python3 primjer_apprunner.py
+
+# Terminal 2 (Klijent curl)
+# curl -X GET http://localhost:8080/status

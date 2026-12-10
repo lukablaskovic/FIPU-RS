@@ -12,3 +12,13 @@ async def main():
 
 
 asyncio.run(main())
+
+# Kako pokrenuti?
+
+# Terminal 1
+# cd RS5/examples/2.2
+# python3 http_posluzitelj.py
+
+# Terminal 2
+# cd RS5/examples/2.1
+# python3 http_klijent.py

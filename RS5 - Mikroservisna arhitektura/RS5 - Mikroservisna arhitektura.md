@@ -22,8 +22,6 @@
 
 **🆙 Posljednje ažurirano: 8. 12. 2026.**
 
-**Kako čitati nazive servisa.** U ovoj skripti naziv konkretne programske komponente pišemo kurzivom, primjerice _KatalogServis_. Njegova se Python datoteka zove `katalog_servis.py`, a katalog proizvoda označava podatke kojima taj servis upravlja.
-
 ## Sadržaj
 
 - [Raspodijeljeni sustavi (RS - 273470)](#raspodijeljeni-sustavi-rs---273470)
@@ -48,7 +46,10 @@
     - [Primjer 1 – _IzvještajServis_ i _KorisnikServis_](#primjer-1--izvještajservis-i-korisnikservis)
       - [servis\_izvjestaj.py](#servis_izvjestajpy)
       - [servis\_korisnik.py](#servis_korisnikpy)
-    - [Primjer 2 – Usmjereni graf poziva](#primjer-2--usmjereni-graf-poziva)
+    - [Primjer 2 – _IzvještajServis_ i _MonitoringServis_](#primjer-2--izvještajservis-i-monitoringservis)
+      - [Provjera statusa na zahtjev klijenta](#provjera-statusa-na-zahtjev-klijenta)
+      - [Periodička provjera statusa](#periodička-provjera-statusa)
+    - [Primjer 3 – Usmjereni graf poziva](#primjer-3--usmjereni-graf-poziva)
   - [3.4 Primjer webshopa s tri mikroservisa](#34-primjer-webshopa-s-tri-mikroservisa)
 - [4. Vlasništvo nad podacima u mikroservisima](#4-vlasništvo-nad-podacima-u-mikroservisima)
   - [4.1 Tri servisa, tri lokalne baze](#41-tri-servisa-tri-lokalne-baze)
@@ -57,7 +58,7 @@
       - [Primjer – narudžba u aplikaciji za dostavu hrane](#primjer--narudžba-u-aplikaciji-za-dostavu-hrane)
       - [Zapamtite sljedeće pojmove kod mikroservisa:](#zapamtite-sljedeće-pojmove-kod-mikroservisa)
   - [4.3 Pokretanje i demonstracija](#43-pokretanje-i-demonstracija)
-  - [4.4 Zadatak – nacrtajte mikroservisnu arhitekturu](#44-zadatak--nacrtajte-mikroservisnu-arhitekturu)
+  - [4.4 Zadatak – nacrtajte proizvoljnu mikroservisnu arhitekturu](#44-zadatak--nacrtajte-proizvoljnu-mikroservisnu-arhitekturu)
 - [5. Različiti protokoli u mikroservisnoj arhitekturi](#5-različiti-protokoli-u-mikroservisnoj-arhitekturi)
   - [5.1 HTTP(S)](#51-https)
   - [5.2 WebSockets](#52-websockets)
@@ -449,10 +450,10 @@ Alat `watchfiles` je vrlo fleksibilan _general-purpose_ alat koji restartira bil
 
 > Slika 5. Klijent i _KorisnikServis_ u odvojenim Python procesima. Zahtjev `GET /korisnici` vraća popis korisnika u JSON formatu.
 
-Kad iz terminala pošaljete zahtjev `GET /korisnici`, `curl` je klijent, a _KorisnikServis_ je poslužitelj. Otvorite [`servis_korisnik.py`](examples/3.1/servis_korisnik.py). Isti servis koristimo u 3.3, gdje mu se pridružuje _IzvještajServis_.
+Kad iz terminala pošaljete zahtjev `GET /korisnici`, `curl` je klijent, a _KorisnikServis_ je poslužitelj. Otvorite [`servis_korisnik.py`](examples/3.3/primjer-1/servis_korisnik.py). Isti servis koristimo u 3.3, gdje mu se pridružuje _IzvještajServis_.
 
 ```python
-# examples/3.1/servis_korisnik.py
+# examples/3.3/primjer-1/servis_korisnik.py
 from aiohttp import web
 
 studenti = [
@@ -478,7 +479,7 @@ app.router.add_get("/korisnici", get_users)
 web.run_app(app, host="localhost", port=8081)
 ```
 
-U mapi `examples/3.1` pokrenite `python3 servis_korisnik.py`, a u drugom terminalu pošaljite zahtjev:
+U mapi `examples/3.3/primjer-1` pokrenite `python3 servis_korisnik.py`, a u drugom terminalu pošaljite zahtjev:
 
 ```bash
 # Terminal — vanjski klijent
@@ -556,7 +557,25 @@ async def main():
 asyncio.run(main())
 ```
 
-Iz mape `examples/3.2` pokrenite `python3 primjer_apprunner.py`, a iz drugog terminala pošaljite `curl http://localhost:8080/status`. Poslužitelj vraća `{"status": "aktivan"}`. Zaustavite ga s `Ctrl+C` prije sljedećeg primjera, u kojem ćemo sesiju `session` upotrijebiti za slanje zahtjeva drugom servisu.
+Iz mape `examples/3.2` pokrenite `python3 primjer_apprunner.py`, a iz drugog terminala pošaljite `curl http://localhost:8080/status`.
+
+- Poslužitelj vraća `{"status": "aktivan"}`.
+- Zaustavite ga s `Ctrl+C` prije sljedećeg primjera, u kojem ćemo sesiju `session` upotrijebiti za slanje zahtjeva drugom servisu.
+
+Kako ovo upamtiti? Zamislite da je `AppRunner` **poslužitelj** koji prima dolazne zahtjeve, a `ClientSession` **klijent** koji šalje odlazne zahtjeve. Oba se izvršavaju u istom _event loopu_.
+
+`AppRunner/TCPSite` sintaksa se ponavlja, u nastavku template kod koji otvaramo unutar klijentske sesije:
+
+```python
+runner = web.AppRunner(app)
+await runner.setup()
+try:
+    site = web.TCPSite(runner, "localhost", 8080)
+    await site.start()
+    await asyncio.Event().wait()
+finally:
+    await runner.cleanup()
+```
 
 > **Što se događa kada se `curl` spoji na port 8080?** Pozivom `await site.start()` naš poslužitelj počinje slušati na TCP portu 8080.
 > TCP (_Transmission Control Protocol_) je protokol transportnog sloja mreže koji aplikacijama omogućuje pouzdan, dvosmjeran prijenos toka bajtova. Ako se dio podataka izgubi u prijenosu, TCP ga ponovno šalje i aplikaciji predaje bajtove **redoslijedom kojim su poslani**.
@@ -587,8 +606,10 @@ U ovom su primjeru korisnici studenti. Kad klijent zatraži `GET /izvjestaj`, _I
 
 #### servis_izvjestaj.py
 
+> Za alternativu prosljeđivanju sesije pomoću funkcije `partial()` pogledajte [`servis_izvjestaj_globalsession.py`](examples/3.3/primjer-1/servis_izvjestaj_globalsession.py). U toj se inačici klijentska sesija otvara jednom, lokalno u korutini `main()`, i pohranjuje u `app[SESSION]`. Pri svakom zahtjevu `get_report()` dohvaća istu sesiju putem `request.app[SESSION]`.
+
 ```python
-# examples/3.3/servis_izvjestaj.py
+# examples/3.3/primjer-1/servis_izvjestaj.py
 import asyncio
 from functools import partial
 from aiohttp import ClientSession, web
@@ -631,12 +652,13 @@ async def main():
 asyncio.run(main())
 ```
 
+
 #### servis_korisnik.py
 
 _KorisnikServis_ iz primjera 3.1 vraća izvorne podatke. Svaki student ima rječnik `ocjene` u kojem je ključ naziv kolegija, a vrijednost popis ocjena.
 
 ```python
-# examples/3.1/servis_korisnik.py
+# examples/3.3/primjer-1/servis_korisnik.py
 from aiohttp import web
 
 studenti = [
@@ -662,16 +684,16 @@ app.router.add_get("/korisnici", get_users)
 web.run_app(app, host="localhost", port=8081)
 ```
 
-U dva terminala otvorite mapu [`examples/3.3`](examples/3.3). Prva naredba pokreće isti [_KorisnikServis_ iz 3.1](examples/3.1/servis_korisnik.py), a druga _IzvještajServis_. Ako _KorisnikServis_ već radi, dovoljno je pokrenuti _IzvještajServis_.
+U dva terminala otvorite mapu [`examples/3.3/primjer-1`](examples/3.3/primjer-1). Prva naredba pokreće isti [_KorisnikServis_ iz 3.1](examples/3.3/primjer-1/servis_korisnik.py), a druga _IzvještajServis_. Ako _KorisnikServis_ već radi, dovoljno je pokrenuti _IzvještajServis_.
 
 ```bash
-# examples/3.1/servis_korisnik.py
+# examples/3.3/primjer-1/servis_korisnik.py
 # Terminal 1
-→ python3 ../3.1/servis_korisnik.py
+→ python3 servis_korisnik.py
 ```
 
 ```bash
-# examples/3.3/servis_izvjestaj.py
+# examples/3.3/primjer-1/servis_izvjestaj.py
 # Terminal 2
 → python3 servis_izvjestaj.py
 ```
@@ -689,7 +711,143 @@ U trećem terminalu isprobajte oba zahtjeva s ilustracije:
 
 Zaustavite oba servisa s `Ctrl+C` kad završite ovaj primjer.
 
-### Primjer 2 – Usmjereni graf poziva
+### Primjer 2 – _IzvještajServis_ i _MonitoringServis_
+
+_IzvještajServis_ dohvaća status sustava slanjem zahtjeva `GET /status` prema _MonitoringServisu_ na portu 8081. U prvoj inačici provjeru pokreće klijent pozivom na `/health-check`, a u drugoj je _IzvještajServis_ pokreće svakih 30 sekundi.
+
+#### Provjera statusa na zahtjev klijenta
+
+Ako se takva provjera statusa želi izvesti na okidač klijenta, jednostavno možemo definirati klijentsku sesiju unutar handler funkcije koja obrađuje dolazni zahtjev, te ju zatvoriti nakon što je odgovor primljen. Dakle: `klijent -> _IzvještajServis_ -> _MonitoringServis_.`
+
+U ovoj situaciji nemamo potrebu koristiti `AppRunner/TCPSite` sintaksu jer handler funkcija već radi unutar _event loopa_ poslužitelja. Otvorite [`servis_izvjestaj.py`](examples/3.3/primjer-2/na_zahtjev/servis_izvjestaj.py).
+
+```python
+# examples/3.3/primjer-2/na_zahtjev/servis_izvjestaj.py
+from aiohttp import ClientSession, web
+
+async def provjeri_status(request):
+    async with ClientSession() as session:
+        # šalje prema MonitoringServisu
+        async with session.get("http://localhost:8081/status") as odgovor:
+            odgovor.raise_for_status()
+            status = await odgovor.json()
+    return web.json_response(status)
+
+app = web.Application()
+app.router.add_get("/health-check", provjeri_status)
+web.run_app(app, host="localhost", port=8080)
+```
+
+Za pokretanje poslužitelja dovoljan je `web.run_app()`. Kad stigne zahtjev na `/health-check`, aiohttp poziva korutinu `provjeri_status()` unutar _event loopa_ poslužitelja. U ovom primjeru svaki poziv rute otvara novu klijentsku sesiju, a `async with` zatvara je nakon čitanja odgovora.
+
+Implementacija _MonitoringServisa_ nalazi se u datoteci [`servis_monitoring.py`](examples/3.3/primjer-2/servis_monitoring.py).
+
+```python
+# examples/3.3/primjer-2/servis_monitoring.py
+from aiohttp import web
+
+
+async def dohvati_status(request):
+    return web.json_response({"status": "aktivan"}) # uvijek aktivan!
+
+
+app = web.Application()
+app.router.add_get("/status", dohvati_status)
+
+if __name__ == "__main__":
+    web.run_app(app, host="localhost", port=8081)
+```
+
+#### Periodička provjera statusa
+
+Zamislite sada da _IzvještajServis_ treba provjeravati status sustava čak i kada nitko ne poziva `/health-check`. U toj izvedbi servis samostalno šalje zahtjeve prema _MonitoringServisu_ i pohranjuje rezultat posljednje provjere. Kad klijent pozove `/health-check`, dobiva već pohranjeni rezultat.
+
+Periodičku inačicu pronaći ćete u datoteci [`servis_izvjestaj.py`](examples/3.3/primjer-2/periodicki/servis_izvjestaj.py). Pokrenite isti [_MonitoringServis_ iz prve inačice](examples/3.3/primjer-2/servis_monitoring.py).
+
+Za ovaj je primjer praktičan `AppRunner`. Nakon `await site.start()` poslužitelj sluša na portu `8080`, a korutina `main()` može nastaviti izvršavanje i ući u petlju za periodičku provjeru statusa. Isti se obrazac može ostvariti i pomoću `web.run_app()` uz zaseban **pozadinski zadatak**.
+
+```python
+# examples/3.3/primjer-2/periodicki/servis_izvjestaj.py
+import asyncio
+from aiohttp import ClientError, ClientSession, ClientTimeout, web
+
+async def dohvati_posljednji_status(request):
+    stanje = request.app["stanje"]
+    return web.json_response(stanje["posljednji_status"])
+
+
+async def periodicki_provjeri_status(stanje):
+    async with ClientSession(timeout=ClientTimeout(total=5)) as session:
+        while True:
+            try:
+                async with session.get("http://localhost:8081/status") as odgovor:
+                    odgovor.raise_for_status()
+                    stanje["posljednji_status"] = await odgovor.json()
+            except (ClientError, asyncio.TimeoutError):
+                stanje["posljednji_status"] = {"status": "provjera nije uspjela"}
+
+            await asyncio.sleep(30)
+
+
+async def main():
+    app = web.Application()
+    stanje = {"posljednji_status": {"status": "čeka se prva provjera"}}
+    app["stanje"] = stanje # u request.app pohranjujemo rječnik s posljednjim statusom
+    app.router.add_get("/health-check", dohvati_posljednji_status)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    try:
+        site = web.TCPSite(runner, "localhost", 8080)
+        await site.start()
+        await periodicki_provjeri_status(stanje)
+    finally:
+        await runner.cleanup()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+**Nova sintaksa:**
+
+```python
+async with ClientSession(timeout=ClientTimeout(total=5)) as session:
+```
+
+- Klasa `ClientTimeout` omogućuje nam da postavimo maksimalno trajanje HTTP zahtjeva. Ako poslužitelj ne odgovori u zadanom vremenu, baca se iznimka `asyncio.TimeoutError`. U ovom primjeru timeout je postavljen na 5 sekundi.
+
+```python
+request.app["neka_varijabla"]
+```
+
+- `request.app` vraća referencu na instancu `web.Application` koja je pokrenula poslužitelj. U primjeru iznad pohranjujemo stanje posljednje provjere u rječnik `stanje`, a handler funkcija dohvaća ga iz `request.app`.
+- `["neka_varijabla"]` je proizvoljan ključ rječnika.
+
+```python
+response.raise_for_status()
+```
+
+- metoda `raise_for_status()` provjerava statusni kod HTTP odgovora. Ako je statusni kod 4xx ili 5xx, baca se iznimka `aiohttp.ClientResponseError`. U primjeru iznad, ako _MonitoringServis_ ne radi, handler funkcija vraća `"provjera nije uspjela"`.
+
+Za pokretanje periodičke provjere otvorite mapu [`examples/3.3/primjer-2`](examples/3.3/primjer-2) u terminalima.
+
+```bash
+# Terminal 1
+→ python3 servis_monitoring.py
+```
+
+```bash
+# Terminal 2
+→ python3 periodicki/servis_izvjestaj.py
+```
+
+```bash
+# Terminal 3
+→ curl http://localhost:8080/health-check
+```
+
+### Primjer 3 – Usmjereni graf poziva
 
 Svaki mikroservis ima klijentsku sesiju i web poslužitelj na vlastitom portu.
 
@@ -714,7 +872,7 @@ Kupac želi naručiti dvije tipkovnice. U webshopu _KatalogServis_ (`katalog_ser
 **Svaki servis radi u zasebnom procesu** i prima zahtjeve preko svojeg web poslužitelja. U webshopu _NaručivanjeServis_ klijentskom sesijom šalje `GET /proizvodi/7` servisu _KatalogServis_ i `POST /placanja` servisu _PlaćanjeServis_.
 
 <p align="center">
-  <img src="screenshots/webshop-http-klijent.png" alt="HTTP klijent dohvaća proizvod iz servisa KatalogServis, šalje narudžbu servisu NaručivanjeServis i provjerava status plaćanja. NaručivanjeServis šalje GET /proizvodi/7 servisu KatalogServis i POST /placanja servisu PlaćanjeServis." width="95%">
+  <img src="screenshots/webshop-http-klijent.png" alt="Webshop - tri mikroservisa. HTTP klijent dohvaća proizvod iz servisa KatalogServis, šalje narudžbu servisu NaručivanjeServis i provjerava status plaćanja. NaručivanjeServis šalje GET /proizvodi/7 servisu KatalogServis i POST /placanja servisu PlaćanjeServis." width="95%">
 </p>
 
 > Slika 11. HTTP pozivi u webshopu. Sva tri servisa imaju web poslužitelj, a klijentsku sesiju za pozive drugim servisima ima samo _NaručivanjeServis_.
@@ -1027,7 +1185,7 @@ U ovom primjeru dva servisa obavljaju tri koraka jer servis za narudžbe sudjelu
 
 Primjer pokretanja i demonstracije webshopa bit će dodan naknadno.
 
-## 4.4 Zadatak – nacrtajte mikroservisnu arhitekturu
+## 4.4 Zadatak – nacrtajte proizvoljnu mikroservisnu arhitekturu
 
 **Zadatak donosi 2 boda.** Odaberite jednu od predloženih tema ispod ili osmislite vlastitu. U alatu [Excalidraw](https://excalidraw.com/) (ili drugom alatu po želji) nacrtajte mikroservisnu arhitekturu za odabranu temu.
 
