@@ -4,8 +4,7 @@ from functools import partial
 from aiohttp import ClientSession, web
 
 
-# klijentska sesija
-async def get_report(session):
+async def get_report(request, session):
     async with session.get("http://localhost:8081/korisnici") as odgovor:
         odgovor.raise_for_status()
         studenti = await odgovor.json()
@@ -23,9 +22,9 @@ async def get_report(session):
 async def main():
     async with ClientSession() as session:
         app = web.Application()  # API
-        # partial() se koristi zbog toga što get_report() prima argument session, a web server ga ne prosljeđuje.
+        # aiohttp prosljeđuje request, a partial() unaprijed veže argument session.
         # alternativno, možemo pohraniti session objekt globalno (app["session"] = session) i dohvatiti ga u get_report() pomoću request.app["session"].
-        app.router.add_get("/izvjestaj", partial(get_report, session=session))
+        app.router.add_get("/izvjestaj", partial(get_report, session=session))  # dodaje HTTP endpoint
         # AppRunner upravlja pokretanjem i gašenjem poslužitelja
         runner = web.AppRunner(app)
         # Priprema aplikaciju za obradu HTTP zahtjeva u aktivnom event loopu.

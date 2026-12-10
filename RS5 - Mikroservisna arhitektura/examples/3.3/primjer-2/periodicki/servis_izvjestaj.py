@@ -16,7 +16,7 @@ async def periodicki_provjeri_status(stanje):
             except (ClientError, asyncio.TimeoutError):
                 stanje["posljednji_status"] = {"status": "provjera nije uspjela"}
 
-            await asyncio.sleep(30)
+            await asyncio.sleep(3)
 
 
 async def main():

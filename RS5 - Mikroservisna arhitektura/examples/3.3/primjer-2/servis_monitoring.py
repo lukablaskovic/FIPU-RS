@@ -2,6 +2,7 @@ from aiohttp import web
 
 
 async def dohvati_status(request):
+    print("Dohvaćam status...")
     return web.json_response({"status": "aktivan"}) # uvijek aktivan!
 
 

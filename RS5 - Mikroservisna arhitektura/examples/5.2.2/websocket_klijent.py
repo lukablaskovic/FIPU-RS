@@ -4,7 +4,7 @@ import asyncio
 async def websocket_client():
     async with aiohttp.ClientSession() as session:
         async with session.ws_connect('ws://localhost:8080/ws') as ws:
-            await ws.send_str("Pozdrav, WebSocket poslužitelju!")
+            await ws.send_str("Di si marko, imas li kakvu poruku za mene?")
             msg = await ws.receive()
 
             if msg.type == aiohttp.WSMsgType.TEXT:
