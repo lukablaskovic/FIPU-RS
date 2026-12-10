@@ -54,6 +54,7 @@
 - [4. Vlasništvo nad podacima u mikroservisima](#4-vlasništvo-nad-podacima-u-mikroservisima)
   - [4.1 Tri servisa, tri lokalne baze](#41-tri-servisa-tri-lokalne-baze)
     - [4.1.1 SQLite – instalacija i izrada baze](#411-sqlite--instalacija-i-izrada-baze)
+      - [DB Browser for SQLite](#db-browser-for-sqlite)
   - [4.2 Koncepti: Slaba povezanost i samostalnost servisa](#42-koncepti-slaba-povezanost-i-samostalnost-servisa)
       - [Primjer – narudžba u aplikaciji za dostavu hrane](#primjer--narudžba-u-aplikaciji-za-dostavu-hrane)
       - [Zapamtite sljedeće pojmove kod mikroservisa:](#zapamtite-sljedeće-pojmove-kod-mikroservisa)
@@ -652,7 +653,6 @@ async def main():
 asyncio.run(main())
 ```
 
-
 #### servis_korisnik.py
 
 _KorisnikServis_ iz primjera 3.1 vraća izvorne podatke. Svaki student ima rječnik `ocjene` u kojem je ključ naziv kolegija, a vrijednost popis ocjena.
@@ -969,10 +969,10 @@ Na Windowsu preuzmite arhivu `sqlite-tools` (`Command-line tools for Windows x64
 → sqlite3 naziv_baze.db
 ```
 
-U proizvoljnoj mapi za vježbu otvorite `katalog_vjezba.db`. Ako datoteka još ne postoji, SQLite će je stvoriti pri prvom upisu.
+U mapi [`katalog_servis`](examples/4.0/katalog_servis) otvorite bazu servisa `katalog.db`. Ako datoteka još ne postoji, SQLite će je stvoriti pri prvom upisu.
 
 ```bash
-→ sqlite3 katalog_vjezba.db
+→ sqlite3 katalog.db
 ```
 
 U interaktivnom promptu `sqlite>` izradite tablicu i unesite proizvod. `PRIMARY KEY` jednoznačno identificira redak, a SQL naredbu završavamo točkom sa zarezom.
@@ -992,66 +992,54 @@ SELECT stupac FROM naziv_tablice WHERE uvjet;
 _Primjer izrade tablice te unosa i dohvata tipkovnice:_
 
 ```sql
--- examples/4.1.1/izradi_bazu.sql
+-- examples/4.0/katalog_servis/izradi_katalog_bazu.sql
 CREATE TABLE IF NOT EXISTS proizvodi (
     id INTEGER PRIMARY KEY,
     naziv TEXT NOT NULL,
-    cijena_eur INTEGER NOT NULL
+    cijena_eur INTEGER NOT NULL CHECK (cijena_eur > 0)
 );
 
-INSERT INTO proizvodi (id, naziv, cijena_eur) VALUES (7, 'Tipkovnica', 40);
+INSERT OR IGNORE INTO proizvodi (id, naziv, cijena_eur) VALUES
+    (7, 'Tipkovnica', 40),
+    (8, 'Miš', 20),
+    (9, 'Monitor', 180),
+    (10, 'Laptop', 750);
 
 SELECT naziv, cijena_eur FROM proizvodi WHERE id = 7;
 ```
 
 Rezultat je `Tipkovnica|40`. Naredbom `.tables` provjerite popis tablica, a naredbom `.quit` izađite iz alata. [Dokumentacija SQLite CLI-ja](https://www.sqlite.org/cli.html)
 
-**Sintaksa:**
+U [`katalog_servis.py`](examples/4.0/katalog_servis/katalog_servis.py) pogledajte kako funkcija `dohvati_proizvod()` čita proizvod iz iste baze. Znak `?` označava mjesto za identifikator proizvoda, a `fetchone()` vraća jedan redak ili `None` ako proizvod nije pronađen.
 
-```python
-# Primjer: examples/4.1.1/procitaj_bazu.py
-baza = sqlite3.connect(putanja_do_baze)
-rezultat = baza.execute(sql_upit, parametri)
-baza.close()
-```
-
-_Primjer čitanja iste baze iz Pythona, pokrenut iz mape u kojoj je `katalog_vjezba.db`:_
-
-```python
-# examples/4.1.1/katalog_vjezba/procitaj_bazu.py
-import sqlite3
-from pathlib import Path
-
-baza = sqlite3.connect(Path(__file__).with_name("katalog_vjezba.db"))
-try:
-    proizvod = baza.execute(
-        "SELECT naziv, cijena_eur FROM proizvodi WHERE id = ?",
-        (7,),
-    ).fetchone()
-    print(proizvod)  # ('Tipkovnica', 40)
-finally:
-    baza.close()
-```
-
-Znak `?` označava mjesto za parametar, a `fetchone()` vraća jedan redak ili `None` ako proizvod nije pronađen. Nakon upisa iz Pythona promjene potvrdite s `baza.commit()`.
-
-Za programsku izradu svih četiriju baza otvorite mapu [`examples/4.1.1`](examples/4.1.1) i pokrenite sljedeće naredbe. Skripta `izradi_baze.py` za svaku bazu izvršava odgovarajuću SQL datoteku i ispisuje punu putanju do baze.
+Za programsku izradu baza svih triju servisa otvorite mapu [`examples/4.0`](examples/4.0) i pokrenite sljedeću naredbu. Skripta `izradi_baze.py` za svaku bazu izvršava odgovarajuću SQL datoteku i ispisuje punu putanju do baze.
 
 ```bash
+# Prebaciti se u mapu examples/4.0
 → python3 izradi_baze.py
-→ python3 katalog_vjezba/procitaj_bazu.py
 ```
 
-Putanje u tablici navedene su u odnosu na mapu `examples/4.1.1`.
+Putanje u tablici navedene su u odnosu na mapu `examples/4.0`.
 
-| Baza              | SQL datoteka                     | Gdje se baza pohranjuje            |
-| ----------------- | -------------------------------- | ---------------------------------- |
-| Katalog za vježbu | `katalog_vjezba/izradi_bazu.sql` | `katalog_vjezba/katalog_vjezba.db` |
-| Katalog servisa   | `katalog/izradi_bazu.sql`        | `katalog/katalog.db`               |
-| Narudžbe          | `narudzbe/izradi_bazu.sql`       | `narudzbe/narudzbe.db`             |
-| Plaćanja          | `placanja/izradi_bazu.sql`       | `placanja/placanja.db`             |
+| Baza            | SQL datoteka                                  | Gdje se baza pohranjuje          |
+| --------------- | --------------------------------------------- | -------------------------------- |
+| Katalog servisa | `katalog_servis/izradi_katalog_bazu.sql`      | `katalog_servis/katalog.db`      |
+| Narudžbe        | `narucivanje_servis/izradi_narudzbe_bazu.sql` | `narucivanje_servis/narudzbe.db` |
+| Plaćanja        | `placanje_servis/izradi_placanja_bazu.sql`    | `placanje_servis/placanja.db`    |
 
-Na prvom pokretanju oba kataloga dobivaju tipkovnicu s identifikatorom `7` i cijenom od 40 €. Skripta `procitaj_bazu.py` čita katalog za vježbu i ispisuje `('Tipkovnica', 40)`. Tablice narudžbi i plaćanja u ovoj vježbi počinju prazne. Servisi u mapi `examples/4.3` stvaraju vlastite baze uz svoje Python datoteke. Ponovnim pokretanjem skripte za izradu zadržavate postojeće podatke.
+Početni katalog sadrži tipkovnicu (40 €), miš (20 €), monitor (180 €) i laptop (750 €). Tablice narudžbi i plaćanja u ovoj vježbi počinju prazne. Svaki servis pri pokretanju izvršava istu SQL skriptu i otvara bazu u svojoj mapi. Ponovnim pokretanjem skripte za izradu zadržavate postojeće podatke.
+
+#### DB Browser for SQLite
+
+`sqlite` možete pregledavati iz terminala (primjeri iznad), ili možete preuzeti besplatni sqlite GUI [DB Browser for SQLite](https://sqlitebrowser.org/) koji omogućuje pregled i uređivanje baza u prozorskom sučelju.
+
+Otvorite DB Browser i u izborniku `File` odaberite `Open Database`. U mapi [`examples/4.0/katalog_servis`](examples/4.0/katalog_servis) otvorite datoteku `katalog.db`. U kartici `Browse Data` možete pregledati tablicu proizvoda, a u kartici `Execute SQL` možete isprobati SQL upite.
+
+<p align="center">
+  <img src="screenshots/db-browser-katalog.png" alt="Kartica Browse Data prikazuje četiri proizvoda iz baze katalog.db i njihove cijene u eurima." width="85%">
+</p>
+
+> Slika 16. Pregled tablice `proizvodi` u alatu DB Browser for SQLite.
 
 ## 4.2 Koncepti: Slaba povezanost i samostalnost servisa
 
@@ -1065,7 +1053,7 @@ Slaba povezanost (engl. _loose coupling_) i samostalnost servisa (engl. _self-co
   <img src="screenshots/webshop-slaba-povezanost.svg" alt="Dohvat cijene tipkovnice izravnim SQL upitom (jaka povezanost) i pozivom javnog API-ja kataloga (slaba povezanost).">
 </p>
 
-> Slika 16. Dohvat cijene tipkovnice izravnim SQL upitom (jaka povezanost) i pozivom javnog API-ja kataloga (slaba povezanost).
+> Slika 17. Dohvat cijene tipkovnice izravnim SQL upitom (jaka povezanost) i pozivom javnog API-ja kataloga (slaba povezanost).
 
 ---
 
@@ -1102,7 +1090,7 @@ Klijent šalje `POST /orders` i očekuje odgovor, primjerice, unutar 600 ms. U i
   <img src="screenshots/dostava-hrane-sinkrona-obrada.png" alt="Sinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent čeka dok servis za narudžbe prikupi odgovore ostalih servisa.">
 </p>
 
-> Slika 17. Sinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent čeka dok servis za narudžbe prikupi odgovore ostalih servisa.
+> Slika 18. Sinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent čeka dok servis za narudžbe prikupi odgovore ostalih servisa.
 
 **2. Asinkrona obrada.** Servis za narudžbe provjeri stavke i izračuna cijenu iz lokalne kopije jelovnika (CQRS). Spremi narudžbu u stanju `PENDING` i vrati klijentu njezin identifikator. Time je primitak potvrđen i HTTP zahtjev završen. Provjera kupca, priprema naloga za kuhinju i autorizacija plaćanja nastavljaju se razmjenom poruka. Klijent naknadno pozivom `GET /orders/{orderId}` provjerava je li narudžba još u obradi, odobrena ili odbijena.
 
@@ -1114,11 +1102,11 @@ Klijent šalje `POST /orders` i očekuje odgovor, primjerice, unutar 600 ms. U i
   <img src="screenshots/dostava-hrane-asinkrona-obrada.png" alt="Asinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent dobiva potvrdu primitka, a servisi nastavljaju obradu razmjenom poruka.">
 </p>
 
-> Slika 18. Asinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent dobiva potvrdu primitka, a servisi nastavljaju obradu razmjenom poruka.
+> Slika 19. Asinkrona izrada narudžbe u aplikaciji za dostavu hrane. Klijent dobiva potvrdu primitka, a servisi nastavljaju obradu razmjenom poruka.
 
 Glavna je razlika u tome **što klijent zna kada primi odgovor na `POST /orders`**. Na slici 17 zna ishod obrade narudžbe. Na slici 18 zna da je narudžba zaprimljena, a ishod saznaje naknadno.
 
-| Pitanje                          | Slika 17 – sinkrona obrada                                                                                                                                               | Slika 18 – asinkrona obrada                                                                                                                                                                                                                  |
+| Pitanje                          | Slika 18 – sinkrona obrada                                                                                                                                               | Slika 19 – asinkrona obrada                                                                                                                                                                                                                  |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Kada klijent dobiva odgovor?** | Nakon što servis za narudžbe prikupi odgovore ostalih servisa. Do tada klijent čeka.                                                                                     | Nakon što servis zabilježi narudžbu u stanju `PENDING` i pokrene obradu. Klijent dobiva ID narudžbe već dok se kupac još provjerava.                                                                                                         |
 | **Kako servisi surađuju?**       | Servis za narudžbe pozove servis kupaca. Rezultat provjere dobije u odgovoru na taj poziv pa zatim pozove kuhinju. Kupčev izvorni zahtjev ostaje otvoren tijekom obrade. | Servis za narudžbe pošalje naredbu `validateConsumer` i kupcu vrati broj narudžbe. Rezultat provjere stigne naknadno kao zasebna poruka (`reply message`). Primitak te poruke pokreće sljedeći korak: slanje naredbe `createTicket` kuhinji. |
@@ -1141,15 +1129,15 @@ U oba primjera provjera kupca prethodi otvaranju naloga u kuhinji. **Asinkrona o
   <img src="screenshots/usporedba-2pc-i-sage.png" alt="Usporedba dvofazne potvrde (2PC) i sage. Strelice u donjem dijelu prikazuju poruke koje povezuju lokalne transakcije.">
 </p>
 
-> Slika 19. Usporedba dvofazne potvrde (2PC) i sage. Strelice u donjem dijelu prikazuju poruke koje povezuju lokalne transakcije.
+> Slika 20. Usporedba dvofazne potvrde (2PC) i sage. Strelice u donjem dijelu prikazuju poruke koje povezuju lokalne transakcije.
 
-**3. Opći obrazac.** Slika 20 prikazuje samostalan servis (_Self-Contained Service_) i dvije vrste suradnje s drugim servisima. Strelice lijevo prikazuju HTTP zahtjev klijenta i odgovor servisa. Za obradu zahtjeva servis može izvršiti logiku u vlastitom modulu (_Embedded Module_) i pročitati lokalno dostupne podatke. Tako klijentu može odgovoriti bez čekanja na drugi servis.
+**3. Opći obrazac.** Slika 21 prikazuje samostalan servis (_Self-Contained Service_) i dvije vrste suradnje s drugim servisima. Strelice lijevo prikazuju HTTP zahtjev klijenta i odgovor servisa. Za obradu zahtjeva servis može izvršiti logiku u vlastitom modulu (_Embedded Module_) i pročitati lokalno dostupne podatke. Tako klijentu može odgovoriti bez čekanja na drugi servis.
 
 **Saga participant Service** (gore desno) označava servis koji sudjeluje u sagi.
 
 - Jedan korak sage je **radnja koju jedan servis obavi i potvrdi u svojoj bazi jednom lokalnom transakcijom**. Kanalom za poruke (_Message channel_) servis može primiti naredbu za tu radnju i javiti njezin ishod.
 
-- Broj koraka ovisi o poslovnom postupku. Slika 20 prikazuje način komunikacije sa sudionikom, a ukupan broj koraka pojedine sage vidi se tek kad opišemo cijeli postupak.
+- Broj koraka ovisi o poslovnom postupku. Slika 21 prikazuje način komunikacije sa sudionikom, a ukupan broj koraka pojedine sage vidi se tek kad opišemo cijeli postupak.
 
 **CQRS data owner Service** (dolje desno) označava servis odgovoran za izvorne podatke. Cilindar ispod njega prikazuje njegovu bazu. Kada promijeni podatak, servis može objaviti događaj o promjeni putem kanala za događaje (_Event channel_).
 
@@ -1169,7 +1157,7 @@ U ovom primjeru dva servisa obavljaju tri koraka jer servis za narudžbe sudjelu
   <img src="screenshots/samostalan-servis.png" alt="Samostalan servis odgovara na zahtjev klijenta bez čekanja na odgovor drugog servisa.">
 </p>
 
-> Slika 20. Samostalan (engl. Self-Contained Service) servis odgovara na zahtjev klijenta bez čekanja na odgovor drugog servisa koristeći lokalno dostupne podatke. Ako je potrebno, može sudjelovati u sagi ili održavati lokalnu kopiju podataka iz drugog servisa.
+> Slika 21. Samostalan (engl. Self-Contained Service) servis odgovara na zahtjev klijenta bez čekanja na odgovor drugog servisa koristeći lokalno dostupne podatke. Ako je potrebno, može sudjelovati u sagi ili održavati lokalnu kopiju podataka iz drugog servisa.
 
 #### Zapamtite sljedeće pojmove kod mikroservisa:
 
@@ -1183,7 +1171,28 @@ U ovom primjeru dva servisa obavljaju tri koraka jer servis za narudžbe sudjelu
 
 ## 4.3 Pokretanje i demonstracija
 
-Primjer pokretanja i demonstracije webshopa bit će dodan naknadno.
+Otvorite mapu [`examples/4.0`](examples/4.0) u tri terminala. U svakom pokrenite po jedan servis:
+
+```bash
+# Terminal 1
+python3 katalog_servis/katalog_servis.py
+
+# Terminal 2
+python3 placanje_servis/placanje_servis.py
+
+# Terminal 3
+python3 narucivanje_servis/narucivanje_servis.py
+```
+
+Za demonstraciju otvorite [FIPU-webshop](examples/4.0/react_client) u četvrtom terminalu. Iz mape `examples/4.0` pokrenite:
+
+```bash
+cd react_client
+npm ci
+npm run dev
+```
+
+Otvorite adresu koju Vite ispiše u terminalu. Klijent dohvaća sve proizvode iz Kataloga pozivom `GET /proizvodi`. Odaberite proizvod i količinu i kliknite **Naruči**. Naručivanje sprema narudžbu, a klijent s dobivenim identifikatorom provjerava status u servisu Plaćanje. U odjeljku **Mikroservisi** pratite putanje i HTTP statuse zahtjeva koje je poslao preglednik.
 
 ## 4.4 Zadatak – nacrtajte proizvoljnu mikroservisnu arhitekturu
 
@@ -1210,6 +1219,8 @@ Primjeri tema:
 - **Muzej.** Posjetitelj pregledava izložbe, rezervira mjesto na vođenom obilasku i preuzima ulaznicu.
 - **Servis računala.** Korisnik prijavljuje kvar, prihvaća ponudu za popravak i prati status radnog naloga.
 - **Paketomat.** Primatelj odabire mjesto dostave, prati pošiljku i kodom otvara pretinac.
+
+Predajete PNG sliku arhitekture.
 
 <div class="page-break"></div>
 
@@ -1406,7 +1417,7 @@ Kupac nakon narudžbe u pregledniku vidi **Plaćanje na čekanju**. Kad simulira
   <img src="screenshots/webshop-websocket.svg" alt="Preglednik šalje narudžbu servisu narucivanje_servis.py, koji dohvaća cijenu od katalog_servis.py i traži naplatu od placanje_servis.py. Nakon HTTP potvrde iz terminala placanje_servis.py šalje novi status pregledniku otvorenom WebSocket vezom." width="95%">
 </p>
 
-> Slika 21. Nakon ručne potvrde naplate _PlaćanjeServis_ šalje ažurirani status pregledniku preko otvorene WebSocket veze.
+> Slika 22. Nakon ručne potvrde naplate _PlaćanjeServis_ šalje ažurirani status pregledniku preko otvorene WebSocket veze.
 
 1. Preglednik šalje `POST /narudzbe` servisu _NaručivanjeServis_. _NaručivanjeServis_ dohvati cijenu iz servisa _KatalogServis_ i pošalje `POST /placanja` servisu _PlaćanjeServis_, koji spremi status `na_cekanju`.
 2. Preglednik iz odgovora na narudžbu uzme `placanje_id` i otvori `ws://127.0.0.1:8082/ws/placanja/{id}`. _PlaćanjeServis_ odmah pošalje trenutačni zapis. Ako se preglednik spoji poslije potvrde, odmah će primiti `placeno`.
@@ -1429,7 +1440,7 @@ _Poruka koju prima preglednik nakon potvrde, za plaćanje s identifikatorom 1:_
 { "placanje_id": 1, "iznos_eur": 80, "status": "placeno" }
 ```
 
-**Pokretanje:** Iz mape [`examples/4.3`](examples/4.3) pokrenite po jednu naredbu u svakom od triju terminala, u istom Python okruženju s instaliranim `aiohttp`. Ako ste prethodno mijenjali cijenu tipkovnice, vratite je na 40 € naredbom `sqlite3 katalog_servis/katalog.db "UPDATE proizvodi SET cijena_eur = 40 WHERE id = 7;"`.
+**Pokretanje:** Iz mape [`examples/4.0`](examples/4.0) pokrenite po jednu naredbu u svakom od triju terminala, u istom Python okruženju s instaliranim `aiohttp`. Ako ste prethodno mijenjali cijenu tipkovnice, vratite je na 40 € naredbom `sqlite3 katalog_servis/katalog.db "UPDATE proizvodi SET cijena_eur = 40 WHERE id = 7;"`.
 
 | Terminal | Naredba                                                 |
 | -------- | ------------------------------------------------------- |
@@ -1455,7 +1466,7 @@ U ovoj varijanti _NaručivanjeServis_ kreira plaćanje pozivom **`KreirajPlacanj
   <img src="screenshots/webshop-grpc.svg" alt="Iz servisa NaručivanjeServis ide HTTP zahtjev prema servisu KatalogServis i gRPC poziv KreirajPlacanje prema servisu PlaćanjeServis na portu 50051. Preglednik prati status preko WebSocketa na portu 8082. Terminal šalje HTTP potvrdu servisu PlaćanjeServis." width="95%">
 </p>
 
-> Slika 22. _NaručivanjeServis_ kreira plaćanje gRPC pozivom `KreirajPlacanje`. _PlaćanjeServis_ šalje kasniju promjenu statusa pregledniku preko WebSocketa.
+> Slika 23. _NaručivanjeServis_ kreira plaćanje gRPC pozivom `KreirajPlacanje`. _PlaćanjeServis_ šalje kasniju promjenu statusa pregledniku preko WebSocketa.
 
 **Sintaksa:** U datoteci [`protokoli/placanje.proto`](examples/5.5/protokoli/placanje.proto) opisujemo metodu te tipove zahtjeva i odgovora.
 
@@ -1474,7 +1485,7 @@ service Placanje {
 Iz ugovora se generiraju Python klase poruka i klijent (_stub_). U servisu _NaručivanjeServis_ poziv izgleda ovako:
 
 ```python
-# Primjer: examples/4.3/narucivanje_servis/narucivanje_servis.py
+# Primjer: examples/4.0/narucivanje_servis/narucivanje_servis.py
 zahtjev = placanje_pb2.ZahtjevZaPlacanje(narudzba_id=42, iznos_eur=80)
 potvrda = await stub.KreirajPlacanje(zahtjev, timeout=3)
 print(potvrda.placanje_id, potvrda.status)
@@ -1484,7 +1495,7 @@ Potvrda ovog poziva znači da je zapis plaćanja stvoren. Status `na_cekanju` mi
 
 #### Upute za pokretanje
 
-1. **Otvorite mapu webshopa.** Zaustavite servise iz primjera 5.4 i u terminalu otvorite mapu `examples/4.3`.
+1. **Otvorite mapu webshopa.** Zaustavite servise iz primjera 5.4 i u terminalu otvorite mapu `examples/4.0`.
 
 2. **Aktivirajte Python okruženje.** Ako već imate Conda okruženje za vježbe, aktivirajte ga. Za novo okruženje naredbu `conda create` pokrenite samo prvi put.
 
@@ -1493,7 +1504,7 @@ Potvrda ovog poziva znači da je zapis plaćanja stvoren. Status `na_cekanju` mi
    → conda activate fipu-rs5
    ```
 
-3. **Instalirajte ovisnosti i generirajte gRPC module.** Iz mape `examples/4.3` prevedite ugovor iz `examples/5.5`. Generator će zapisati Python module u `examples/4.3/protokoli`, odakle ih učitavaju servisi. Ako se naredba za Python u vašem okruženju zove `python3`, upotrijebite `python3` u sljedećim naredbama.
+3. **Instalirajte ovisnosti i generirajte gRPC module.** Iz mape `examples/4.0` prevedite ugovor iz `examples/5.5`. Generator će zapisati Python module u `examples/4.0/protokoli`, odakle ih učitavaju servisi. Ako se naredba za Python u vašem okruženju zove `python3`, upotrijebite `python3` u sljedećim naredbama.
 
    ```bash
    # examples/5.5/protokoli/placanje.proto
@@ -1502,7 +1513,7 @@ Potvrda ovog poziva znači da je zapis plaćanja stvoren. Status `na_cekanju` mi
        --python_out=. --grpc_python_out=. ../5.5/protokoli/placanje.proto
    ```
 
-4. **Pokrenite tri servisa.** U svakom terminalu otvorite mapu `examples/4.3`. Ako koristite Condu, u svakom terminalu aktivirajte isto okruženje, primjerice naredbom `conda activate fipu-rs5`. Pokretanje s `-m` omogućuje servisima uvoz zajedničkih modula iz mape `protokoli`.
+4. **Pokrenite tri servisa.** U svakom terminalu otvorite mapu `examples/4.0`. Ako koristite Condu, u svakom terminalu aktivirajte isto okruženje, primjerice naredbom `conda activate fipu-rs5`. Pokretanje s `-m` omogućuje servisima uvoz zajedničkih modula iz mape `protokoli`.
 
    | Terminal                | Naredba                                                  |
    | ----------------------- | -------------------------------------------------------- |
@@ -1526,7 +1537,7 @@ Za provjeru oba toka iz mape webshopa pokrenite `python -m unittest -v`.
   <img src="screenshots/webshop-nginx.svg" alt="Preglednik pristupa NGINX gatewayu na portu 8000. NGINX usmjerava HTTP zahtjeve prema servisu KatalogServis, servisu NaručivanjeServis i servisu PlaćanjeServis, a WebSocket vezu prema servisu PlaćanjeServis. NaručivanjeServis izravno poziva KatalogServis preko HTTP-a i PlaćanjeServis preko gRPC-a." width="95%">
 </p>
 
-> Slika 23. NGINX prosljeđuje zahtjeve klijenta prema odgovarajućem servisu. _NaručivanjeServis_ izravno poziva _KatalogServis_ i _PlaćanjeServis_ pri obradi narudžbe.
+> Slika 24. NGINX prosljeđuje zahtjeve klijenta prema odgovarajućem servisu. _NaručivanjeServis_ izravno poziva _KatalogServis_ i _PlaćanjeServis_ pri obradi narudžbe.
 
 ## 6.1 Usmjeravanje zahtjeva
 

@@ -143,15 +143,8 @@ async def grpc_posluzitelj(app):
 
 def napravi_app(baza, *, pracenje=False, grpc_adresa=None, izgubi_prvi_odgovor=False):
     baza.row_factory = sqlite3.Row
-    with baza:
-        baza.execute("""
-            CREATE TABLE IF NOT EXISTS placanja (
-                placanje_id INTEGER PRIMARY KEY,
-                narudzba_id INTEGER NOT NULL UNIQUE,
-                iznos_eur INTEGER NOT NULL CHECK (iznos_eur > 0),
-                status TEXT NOT NULL
-            )
-        """)
+    sql = Path(__file__).with_name("izradi_placanja_bazu.sql")
+    baza.executescript(sql.read_text(encoding="utf-8"))
 
     app = web.Application()
     app[KLJUC_BAZE] = baza

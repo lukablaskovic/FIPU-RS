@@ -132,17 +132,8 @@ async def dohvati_narudzbu(request):
 
 def napravi_app(baza, *, grpc_adresa=None):
     baza.row_factory = sqlite3.Row
-    with baza:
-        baza.execute("""
-            CREATE TABLE IF NOT EXISTS narudzbe (
-                narudzba_id INTEGER PRIMARY KEY,
-                proizvod_id INTEGER NOT NULL,
-                kolicina INTEGER NOT NULL,
-                jedinicna_cijena_eur INTEGER NOT NULL,
-                ukupno_eur INTEGER NOT NULL,
-                placanje_id INTEGER
-            )
-        """)
+    sql = Path(__file__).with_name("izradi_narudzbe_bazu.sql")
+    baza.executescript(sql.read_text(encoding="utf-8"))
 
     app = web.Application()
     app[KLJUC_BAZE] = baza

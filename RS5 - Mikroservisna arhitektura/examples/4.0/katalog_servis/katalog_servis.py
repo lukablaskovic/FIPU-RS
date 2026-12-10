@@ -8,6 +8,13 @@ BAZA = Path(__file__).with_name("katalog.db")
 KLJUC_BAZE = web.AppKey("baza", sqlite3.Connection)
 
 
+async def dohvati_katalog(request):
+    proizvodi = request.app[KLJUC_BAZE].execute(
+        "SELECT id, naziv, cijena_eur FROM proizvodi ORDER BY id"
+    )
+    return web.json_response([dict(proizvod) for proizvod in proizvodi])
+
+
 async def dohvati_proizvod(request):
     proizvod = request.app[KLJUC_BAZE].execute(
         "SELECT id, naziv, cijena_eur FROM proizvodi WHERE id = ?",
@@ -20,21 +27,12 @@ async def dohvati_proizvod(request):
 
 def napravi_app(baza):
     baza.row_factory = sqlite3.Row
-    with baza:
-        baza.execute("""
-            CREATE TABLE IF NOT EXISTS proizvodi (
-                id INTEGER PRIMARY KEY,
-                naziv TEXT NOT NULL,
-                cijena_eur INTEGER NOT NULL CHECK (cijena_eur > 0)
-            )
-        """)
-        baza.execute(
-            "INSERT OR IGNORE INTO proizvodi VALUES (?, ?, ?)",
-            (7, "Tipkovnica", 40),
-        )
+    sql = Path(__file__).with_name("izradi_katalog_bazu.sql")
+    baza.executescript(sql.read_text(encoding="utf-8"))
 
     app = web.Application()
     app[KLJUC_BAZE] = baza
+    app.router.add_get("/proizvodi", dohvati_katalog)
     app.router.add_get(r"/proizvodi/{id:[0-9]{1,18}}", dohvati_proizvod)
     return app
 
