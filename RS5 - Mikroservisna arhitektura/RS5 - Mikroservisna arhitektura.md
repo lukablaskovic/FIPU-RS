@@ -40,12 +40,12 @@
       - [Automatsko ponovno pokretanje poslužitelja (hot/live reloading)](#automatsko-ponovno-pokretanje-poslužitelja-hotlive-reloading)
 - [3. Service-to-Service komunikacija](#3-service-to-service-komunikacija)
   - [3.1 Klijent–poslužitelj (Client-Server)](#31-klijentposlužitelj-client-server)
-      - [Kako pokrenuti više terminala u VS Code-u?](#kako-pokrenuti-više-terminala-u-vs-code-u)
+    - [Kako pokrenuti više terminala u VS Code-u?](#kako-pokrenuti-više-terminala-u-vs-code-u)
   - [3.2 Klijent i servis unutar istog procesa](#32-klijent-i-servis-unutar-istog-procesa)
   - [3.3 Service-to-Service komunikacija](#33-service-to-service-komunikacija)
     - [Primjer 1 – _IzvještajServis_ i _KorisnikServis_](#primjer-1--izvještajservis-i-korisnikservis)
-      - [servis\_izvjestaj.py](#servis_izvjestajpy)
-      - [servis\_korisnik.py](#servis_korisnikpy)
+      - [servis_izvjestaj.py](#servis_izvjestajpy)
+      - [servis_korisnik.py](#servis_korisnikpy)
     - [Primjer 2 – _IzvještajServis_ i _MonitoringServis_](#primjer-2--izvještajservis-i-monitoringservis)
       - [Provjera statusa na zahtjev klijenta](#provjera-statusa-na-zahtjev-klijenta)
       - [Periodička provjera statusa](#periodička-provjera-statusa)
@@ -57,8 +57,8 @@
       - [DB Browser for SQLite](#db-browser-for-sqlite)
     - [4.1.2 Sinkrona obrada zahtjeva](#412-sinkrona-obrada-zahtjeva)
   - [4.2 Koncepti: Slaba povezanost i samostalnost servisa](#42-koncepti-slaba-povezanost-i-samostalnost-servisa)
-      - [Primjer – narudžba u aplikaciji za dostavu hrane](#primjer--narudžba-u-aplikaciji-za-dostavu-hrane)
-      - [Zapamtite sljedeće pojmove kod mikroservisa:](#zapamtite-sljedeće-pojmove-kod-mikroservisa)
+    - [Primjer – narudžba u aplikaciji za dostavu hrane](#primjer--narudžba-u-aplikaciji-za-dostavu-hrane)
+    - [Zapamtite sljedeće pojmove kod mikroservisa:](#zapamtite-sljedeće-pojmove-kod-mikroservisa)
     - [4.2.1 Asinkrona obrada zahtjeva u webshopu](#421-asinkrona-obrada-zahtjeva-u-webshopu)
   - [4.3 Zadatak – nacrtajte proizvoljnu mikroservisnu arhitekturu](#43-zadatak--nacrtajte-proizvoljnu-mikroservisnu-arhitekturu)
 - [5. Različiti protokoli u mikroservisnoj arhitekturi](#5-različiti-protokoli-u-mikroservisnoj-arhitekturi)
@@ -72,6 +72,7 @@
     - [5.4.2 Tijek jedne kupnje](#542-tijek-jedne-kupnje)
     - [5.4.3 Pokretanje i demonstracija](#543-pokretanje-i-demonstracija)
   - [5.5 Usporedba HTTP-a, WebSocketa i gRPC-a](#55-usporedba-http-a-websocketa-i-grpc-a)
+- [Samostalni zadatak za Vježbu 5](#samostalni-zadatak-za-vježbu-5)
 
 <div class="page-break"></div>
 
@@ -1055,21 +1056,21 @@ Otvorite mapu [`examples/4.0`](examples/4.0) u tri terminala. U svakom pokrenite
 
 ```bash
 # Terminal 1
-python3 katalog_servis/katalog_servis.py
+→ python3 katalog_servis/katalog_servis.py
 
 # Terminal 2
-python3 placanje_servis/placanje_servis.py
+→ python3 placanje_servis/placanje_servis.py
 
 # Terminal 3
-python3 narucivanje_servis/narucivanje_servis.py
+→ python3 narucivanje_servis/narucivanje_servis.py
 ```
 
 Za demonstraciju otvorite [FIPU-webshop](examples/4.0/react_client) u četvrtom terminalu. Iz mape `examples/4.0` pokrenite:
 
 ```bash
-cd react_client
-npm ci
-npm run dev
+→ cd react_client
+→ npm ci
+→ npm run dev
 ```
 
 **Pokretanje s Makefileom**
@@ -1230,21 +1231,21 @@ Otvorite mapu [`examples/4.2`](examples/4.2) u više terminala i aktivirajte Pyt
 
 ```bash
 # Terminal 1
-cd katalog_servis
-python3 katalog_servis.py
+→ cd katalog_servis
+→ python3 katalog_servis.py
 
 # Terminal 2
-cd narucivanje_servis
-python3 narucivanje_servis.py
+→ cd narucivanje_servis
+→ python3 narucivanje_servis.py
 
 # Terminal 3 (pokrenite nakon prve probne narudžbe)
-cd placanje_servis
-python3 placanje_servis.py
+→ cd placanje_servis
+→ python3 placanje_servis.py
 
 # Terminal 4
-cd react_client
-npm ci
-npm run dev
+→ cd react_client
+→ npm ci
+→ npm run dev
 ```
 
 **Pokretanje s Makefileom**
@@ -1258,7 +1259,7 @@ Za istodobno pokretanje svih servisa i klijenta koristite `make all`. Za izradu 
 3. Promijenite cijenu tipkovnice na 45 € u Katalogu. Pričekajte da Naručivanje preuzme događaj i osvježite cijene. Nova narudžba koristi 45 €, a prethodna zadržava 40 €. Nakon što se promjena pojavi u replici, ugasite Katalog i pokušajte ponovno naručiti.
 
 ```bash
-curl -X PATCH http://127.0.0.1:8180/proizvodi/7/cijena \
+→ curl -X PATCH http://127.0.0.1:8180/proizvodi/7/cijena \
   -H 'Content-Type: application/json' \
   -d '{"cijena_eur":45}'
 ```
@@ -1487,11 +1488,36 @@ U [odjeljku 1.2](#12-mikroservisna-arhitektura) naveli smo NGINX, Kong, Zuul i T
 
 > Slika 24. NGINX usmjerava vanjski promet na tri servisa. _NaručivanjeServis_ izravno poziva _PlaćanjeServis_ preko gRPC-a na portu 50051.
 
-Pogledajmo dio naše datoteke [`nginx.conf`](examples/5.3/nginx.conf) koji usmjerava narudžbe. Blok `server` opisuje ulaznu točku, `listen` određuje adresu i port, `location` prepoznaje početak putanje, a `proxy_pass` određuje kamo se zahtjev prosljeđuje.
+Pravila usmjeravanja zapisujemo u datoteci [`nginx.conf`](examples/5.3/nginx.conf). Jednostavne **direktive** završavamo točkom sa zarezom (`;`), a povezane direktive grupiramo u **blokove** omeđene vitičastim zagradama (`{ }`).
+
+**Sintaksa:&#x20;**
+
+```nginx
+http {
+    server {
+        listen adresa:port;
+
+        location /putanja {
+            proxy_pass http://adresa_servisa:port_servisa;
+        }
+    }
+}
+```
+
+- U bloku `http` definiramo jedan ili više HTTP poslužitelja. Svaki opisujemo zasebnim blokom `server`.
+- Direktiva `listen` određuje na kojoj adresi i portu NGINX prima zahtjeve klijenata.
+- Blok `location /putanja` primjenjuje se na zahtjeve čija putanja počinje s `/putanja`. Ako odgovara više ovakvih prefiksa, NGINX odabire najdulji.
+- Direktiva `proxy_pass` određuje kojem servisu NGINX prosljeđuje zahtjev. Ako iza porta izostavimo putanju, servis prima izvornu putanju zahtjeva.
+
+_Primjer usmjeravanja zahtjeva za dohvat proizvoda i izradu narudžbe u FIPU Webshopu:_
 
 ```nginx
 server {
     listen 127.0.0.1:8000;
+
+    location /proizvodi {
+        proxy_pass http://127.0.0.1:8280;
+    }
 
     location /narudzbe {
         proxy_pass http://127.0.0.1:8281;
@@ -1499,7 +1525,12 @@ server {
 }
 ```
 
-Kad preglednik pošalje `POST http://127.0.0.1:8000/narudzbe`, **NGINX usmjerivač će proslijediti `POST /narudzbe` servisu _NaručivanjeServis_ na portu `8281`.** Odgovor servisa vraća se pregledniku preko iste ulazne adrese.
+Što se događa kad preglednik pošalje zahtjev na port `8000`?
+
+- `GET /proizvodi` → NGINX prosljeđuje zahtjev servisu _KatalogServis_ na adresi `http://127.0.0.1:8280/proizvodi`.
+- `POST /narudzbe` → NGINX prosljeđuje zahtjev servisu _NaručivanjeServis_ na adresi `http://127.0.0.1:8281/narudzbe`.
+
+U oba slučaja NGINX vraća odgovor servisa pregledniku preko iste ulazne adrese.
 
 ## 5.4 FIPU Webshop – WebSocket, gRPC i API gateway
 
@@ -1574,10 +1605,10 @@ U svakom terminalu otvorite mapu [`examples/5.3`](examples/5.3). Za servise kori
 Jednom pripremite ovisnosti, iz ugovora generirajte Python module za gRPC klijenta i poslužitelja te izgradite React aplikaciju.
 
 ```bash
-python3 -m pip install aiohttp grpcio-tools
-python3 -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. protokoli/placanje.proto
-npm --prefix react_client ci
-npm --prefix react_client run build
+→ python3 -m pip install aiohttp grpcio-tools
+→ python3 -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. protokoli/placanje.proto
+→ npm --prefix react_client ci
+→ npm --prefix react_client run build
 ```
 
 U zasebnim terminalima pokrenite sljedeće naredbe. Svaki servis pri prvom pokretanju stvara svoju bazu u vlastitoj mapi.
@@ -1591,9 +1622,9 @@ U zasebnim terminalima pokrenite sljedeće naredbe. Svaki servis pri prvom pokre
 U četvrtom terminalu pokrenite gateway. Privremene datoteke i PID sprema u mapu `.nginx`.
 
 ```bash
-mkdir -p .nginx
-nginx -e stderr -p "$PWD/" -c nginx.conf -t
-nginx -e stderr -p "$PWD/" -c nginx.conf -g 'daemon off;'
+→ mkdir -p .nginx
+→ nginx -e stderr -p "$PWD/" -c nginx.conf -t
+→ nginx -e stderr -p "$PWD/" -c nginx.conf -g 'daemon off;'
 ```
 
 **Pokretanje s Makefileom**
@@ -1620,3 +1651,38 @@ Stupac **HTTP(S)** prikazuje uobičajeni model zahtjev–odgovor kakav koristimo
 | **U FIPU Webshopu**       | Preglednik šalje `POST /narudzbe` i dobiva broj narudžbe.                                 | _PlaćanjeServis_ javlja pregledniku da je plaćanje uspjelo ili je odbijeno.               | _NaručivanjeServis_ poziva `KreirajPlacanje` na servisu _PlaćanjeServis_.                                        |
 
 > gRPC je pogodniji za servis-to-service komunikaciju zbog svoje tipizirane prirode i učinkovitog binarnog prijenosa podataka. Međutim, HTTP je jednostavniji za izradu i testiranje.
+
+<div class="page-break"></div>
+
+# Samostalni zadatak za Vježbu 5
+
+Izradite aplikaciju u **mikroservisnoj arhitekturi** na temu po želji. Možete se poslužiti arhitekturom koju ste nacrtali u [zadatku 4.3](#43-zadatak--nacrtajte-proizvoljnu-mikroservisnu-arhitekturu). Odaberite jednu radnju korisnika u čijoj obradi sudjeluju barem dva mikroservisa i implementirajte je u **dvije verzije**.
+
+**Obavezni zahtjevi za obje verzije**
+
+- **Mikroservisi i klijentska aplikacija.** Izradite barem tri mikroservisa s jasno razdvojenim odgovornostima te zasebnu klijentsku aplikaciju. Korisničko sučelje izradite u _frameworku_ po želji. Korisnik kroz sučelje mora moći pokrenuti odabranu radnju i vidjeti njezin ishod. Isto sučelje možete koristiti u obje verzije.
+- **Baza podataka po servisu.** Svaki mikroservis mora imati vlastitu internu bazu podataka kojoj samo on izravno pristupa. Možete koristiti SQLite kao u primjerima iz skripte ili drugi sustav za upravljanje bazama podataka po želji.
+- **API gateway.** Konfigurirajte [NGINX](#53-api-gateway) kao jedinstvenu ulaznu točku za sve API zahtjeve klijentske aplikacije. NGINX treba svaki zahtjev proslijediti odgovarajućem mikroservisu.
+- **Komunikacija između servisa putem gRPC-a.** Barem dva mikroservisa moraju međusobno komunicirati putem gRPC-a. U datoteci `.proto` definirajte ugovor, a zatim u jednom servisu implementirajte udaljenu metodu koju drugi servis poziva.
+- **Javni radni prostor u Postmanu (_Public Workspace_).** Uz zadaću priložite poveznicu na javni radni prostor u Postmanu u kojem ste definirali sve HTTP krajnje točke (_endpoints_) za obje verzije aplikacije. Za svaki zahtjev navedite HTTP metodu i URL te, gdje je primjenjivo, parametre, zaglavlja i primjer tijela zahtjeva.
+
+**Verzija 1 – Sinkrona komunikacija**
+
+- Prvi servis prima zahtjev korisnika, poziva drugi servis i čeka njegov odgovor.
+- Tek kad dobije rezultat obrade, prvi servis vraća konačan ishod koji prikazujete u korisničkom sučelju.
+
+**Verzija 2 – Asinkrona komunikacija i CQRS**
+
+- **Obavezno implementirajte CQRS.** Odvojite naredbe koje mijenjaju stanje sustava od upita koji samo čitaju podatke. Za prikaz stanja zahtjeva koristite zaseban model za čitanje koji ažurirate na temelju događaja.
+- Prvi servis zaprima zahtjev i ostavlja poruku koju drugi servis može naknadno preuzeti i obraditi. Korisniku odmah prikažite da je zahtjev zaprimljen.
+- Kad drugi servis završi obradu, ažurirajte prikaz u sučelju. Ishod možete dohvaćati periodičkim upitima ili primiti preko WebSocket veze.
+
+_Primjer aplikacije: Rezervacije sjedala u kinu_
+
+- Klijentska aplikacija preko NGINX-a dohvaća popis projekcija i šalje zahtjev za rezervaciju. U obje verzije servis za rezervacije putem gRPC-a provjerava kod servisa za projekcije je li prodaja ulaznica još otvorena. Treći servis upravlja sjedalima.
+
+- U prvoj verziji servis za rezervacije čeka da servis za sjedala provjeri dostupnost i zauzme sjedalo. Korisnik kao odgovor dobiva **„Rezervacija potvrđena”** ili **„Sjedalo je zauzeto”**. U drugoj verziji korisnik prvo vidi **„Zahtjev zaprimljen”**, a konačan ishod saznaje naknadno.
+
+- U drugoj verziji `RezervirajSjedalo` je **naredba**, a `DohvatiStanjeRezervacije` je **upit**. Kad servis za sjedala objavi događaj `SjedaloZauzetoZaRezervaciju`, servis za rezervacije ažurira model za čitanje pa sljedeći upit vraća stanje `POTVRĐENA`.
+
+- **Demonstrirajte obje verzije** tako da iz korisničkog sučelja pokrenete istu radnju. Usporedite što korisnik vidi dok drugi servis obrađuje zahtjev i objasnite u kojem trenutku prvi servis vraća odgovor. Kako bi razlika bila uočljiva, možete usporiti obradu u drugom servisu za nekoliko sekundi.
