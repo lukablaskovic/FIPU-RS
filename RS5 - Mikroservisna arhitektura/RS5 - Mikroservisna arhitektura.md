@@ -20,7 +20,7 @@
 </div>
 <br>
 
-**🆙 Posljednje ažurirano: 8. 12. 2026.**
+**🆙 Posljednje ažurirano: 16. 12. 2026.**
 
 ## Sadržaj
 

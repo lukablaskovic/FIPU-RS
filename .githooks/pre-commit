@@ -11,10 +11,10 @@ def git(*args, input=None):
 
 def main():
     today = date.today()
-    stamp = f"{today.day}.{today.month}.{today.year}.".encode()
+    stamp = rf"\g<1>{today.day}.\g<2>{today.month}.\g<3>{today.year}.\g<4>".encode()
     pattern = re.compile(
         rb"(?m)^(\*\*" + "🆙 Posljednje ažurirano: ".encode()
-        + rb")\d{1,2}\.\d{1,2}\.\d{4}\.(\*\*\r?$)"
+        + rb")\d{1,2}\.([ \t]*)\d{1,2}\.([ \t]*)\d{4}\.(\*\*\r?$)"
     )
     paths = git("diff", "--cached", "--name-only", "--diff-filter=ACMR", "-z")
     for name in paths.split(b"\0"):
@@ -25,7 +25,7 @@ def main():
         if mode not in ("100644", "100755"):
             continue
         staged = git("show", f":{path}")
-        updated = pattern.sub(lambda m: m[1] + stamp + m[2], staged)
+        updated = pattern.sub(stamp, staged)
         if updated == staged:
             continue
         # Update the index directly so unstaged edits stay out of the commit.
@@ -34,7 +34,7 @@ def main():
         working = Path(path)
         if working.is_file() and not working.is_symlink():
             original = working.read_bytes()
-            refreshed = pattern.sub(lambda m: m[1] + stamp + m[2], original)
+            refreshed = pattern.sub(stamp, original)
             if refreshed != original:
                 working.write_bytes(refreshed)
 

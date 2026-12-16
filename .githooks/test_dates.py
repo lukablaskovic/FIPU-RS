@@ -29,6 +29,9 @@ with tempfile.TemporaryDirectory() as directory:
     git("add", ".")
     git("commit", "-qm", "Initial content")
     git("config", "core.hooksPath", str(hooks))
+    spaced = Path(directory, "RS5.md")
+    spaced.write_text("**🆙 Posljednje ažurirano: 8. 12. 2020.**\n")
+    git("add", spaced.name)
     lesson.write_bytes(old + b"staged\r\n")
     git("add", lesson.name)
     lesson.write_bytes(old + b"staged\r\nunstaged\r\n")
@@ -37,6 +40,8 @@ with tempfile.TemporaryDirectory() as directory:
     git("add", plain.name)
     git("rm", "-q", removed.name)
     git("commit", "-qm", "Update lesson")
+    expected = f"**🆙 Posljednje ažurirano: {today.day}. {today.month}. {today.year}.**\n".encode()
+    assert git("show", f"HEAD:{spaced.name}") == spaced.read_bytes() == expected
     assert git("show", f"HEAD:{lesson.name}") == new + b"staged\r\n"
     assert lesson.read_bytes() == new + b"staged\r\nunstaged\r\n"
     assert git("show", f"HEAD:{untouched.name}") == old + b"original\r\n"
