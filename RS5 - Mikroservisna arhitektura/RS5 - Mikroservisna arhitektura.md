@@ -1665,6 +1665,7 @@ Izradite aplikaciju u **mikroservisnoj arhitekturi** na temu po želji. Možete 
 - **API gateway.** Konfigurirajte [NGINX](#53-api-gateway) kao jedinstvenu ulaznu točku za sve API zahtjeve klijentske aplikacije. NGINX treba svaki zahtjev proslijediti odgovarajućem mikroservisu.
 - **Komunikacija između servisa putem gRPC-a.** Barem dva mikroservisa moraju međusobno komunicirati putem gRPC-a. U datoteci `.proto` definirajte ugovor, a zatim u jednom servisu implementirajte udaljenu metodu koju drugi servis poziva.
 - **Javni radni prostor u Postmanu (_Public Workspace_).** Uz zadaću priložite poveznicu na javni radni prostor u Postmanu u kojem ste definirali sve HTTP krajnje točke (_endpoints_) za obje verzije aplikacije. Za svaki zahtjev navedite HTTP metodu i URL te, gdje je primjenjivo, parametre, zaglavlja i primjer tijela zahtjeva.
+- **Javni GitHub repozitorij.** Uz zadaću priložite poveznicu na javni GitHub repozitorij s izvornim kôdom obje verzije aplikacije. U datoteci `README.md` navedite zasebne upute za pokretanje svake verzije.
 
 **Verzija 1 – Sinkrona komunikacija**
 
